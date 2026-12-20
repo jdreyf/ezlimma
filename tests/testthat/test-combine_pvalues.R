@@ -39,12 +39,12 @@ test_that("NAs are omitted per row", {
 
 test_that("zeros are replaced when there are NAs", {
   tab <- data.frame(a.p=c(0, 0.2, 0.5), b.p=c(0.01, NA, 0.3))
-  expect_warning(cp <- combine_pvalues(tab), "0.005")
-  expect_equal(cp, c(stouffer(c(0.005, 0.01)), 0.2, stouffer(c(0.5, 0.3))))
+  expect_warning(cp <- combine_pvalues(tab), "1e-15")
+  expect_equal(cp, c(stouffer(c(1e-15, 0.01)), 0.2, stouffer(c(0.5, 0.3))))
   # zeros are also replaced when one-sided
   tab1 <- data.frame(a.p=c(0, 0.2), a.logFC=c(1, 1), b.p=c(0.01, 0.3), b.logFC=c(1, 1))
   expect_warning(cp1 <- combine_pvalues(tab1, alternative = "Up"))
-  expect_equal(cp1[1], stouffer(c(0.0025, 0.005)))
+  expect_equal(cp1[1], stouffer(c(5e-16, 0.005)))
 })
 
 test_that("zeros are the most significant", {
@@ -101,4 +101,16 @@ test_that("row of NAs gives NA if one-sided or two-sided", {
 test_that("matrix with one row", {
   tab <- data.frame(a.p=0.01, b.p=0.04)
   expect_equal(unname(combine_pvalues(as.matrix(tab))), stouffer(c(0.01, 0.04)))
+})
+
+test_that("zeros are never weaker than 1e-15", {
+  tab <- data.frame(A.p=c(0, 0.3, 0.5), B.p=c(0.6, 0.4, 0.5))
+  expect_warning(cp <- combine_pvalues(tab), "1e-15")
+  expect_equal(cp[1], stouffer(c(1e-15, 0.6)))
+  expect_equal(order(cp), 1:3)
+  tab2 <- data.frame(A.p=c(0, 1e-6, 0.5), B.p=c(0.6, 1e-6, 0.5))
+  expect_equal(suppressWarnings(combine_pvalues(tab2))[1], stouffer(c(1e-15, 0.6)))
+  # half of the smallest positive p-value, if that's smaller
+  expect_warning(cp3 <- combine_pvalues(data.frame(A.p=c(0, 1e-20, 0.5))), "5e-21")
+  expect_equal(cp3[1], 5e-21)
 })

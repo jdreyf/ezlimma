@@ -13,7 +13,8 @@
 #' \code{"Up"} or \code{"Down"}.
 #' @details Z-transform method is used to combine p-values across rows, similarly to using unweighted 
 #' \code{method="z.transform"} in \code{survcomp::combine.test}, except this function slightly adjusts
-#' p-values of zero or one to avoid generating z-scores of infinite magnitude. \code{NA}s are omitted, so each row is 
+#' p-values of zero or one to avoid generating z-scores of infinite magnitude. P-values of zero are replaced by 1e-15, or by 
+#' half of the smallest positive p-value if that's smaller. \code{NA}s are omitted, so each row is 
 #' combined over its non-missing p-values.
 #'
 #' \code{stat.cols} are ignored if \code{alternative} is \code{"two.sided"}. Otherwise, they are paired with \code{p.cols} by 
@@ -35,12 +36,14 @@ combine_pvalues <- function(tab, p.cols="p|PValue", stat.cols="logFC|slope|cor|r
   if (!is.numeric(tab.p)) stop("Some p-value columns of tab are not numeric.")
   if (any(tab.p == 0, na.rm = TRUE)){
     pos.p <- tab.p[which(tab.p > 0)]
+    # a p-value of zero, e.g. from limma, is smaller than can be represented, so replace it with a very small number that's
+    # also smaller than all positive p-values
     small.p <- 10**(-15)
     if (length(pos.p) > 0){
       half.min <- min(pos.p)/2
-      small.p <- max(small.p, half.min)
-      # zeros must not be replaced by a larger value than the smallest positive p-value. half.min can underflow to zero.
-      if (small.p >= min(pos.p)) small.p <- ifelse(half.min > 0, yes=half.min, no=min(pos.p))
+      small.p <- min(small.p, half.min)
+      # half.min can underflow to zero
+      if (small.p == 0) small.p <- min(pos.p)
     }
     warning("p-values should not be zero; these have been converted to ", small.p, ".", call. = FALSE)
     wh <- which(tab.p == 0)

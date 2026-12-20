@@ -36,7 +36,8 @@ these p-values were originally calculated from two-sided tests, as is done in \p
 \details{
 Z-transform method is used to combine p-values across rows, similarly to using unweighted 
 \code{method="z.transform"} in \code{survcomp::combine.test}, except this function slightly adjusts
-p-values of zero or one to avoid generating z-scores of infinite magnitude. \code{NA}s are omitted, so each row is 
+p-values of zero or one to avoid generating z-scores of infinite magnitude. P-values of zero are replaced by 1e-15, or by 
+half of the smallest positive p-value if that's smaller. \code{NA}s are omitted, so each row is 
 combined over its non-missing p-values.
 
 \code{stat.cols} are ignored if \code{alternative} is \code{"two.sided"}. Otherwise, they are paired with \code{p.cols} by 
