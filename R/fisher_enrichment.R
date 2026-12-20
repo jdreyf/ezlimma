@@ -44,6 +44,7 @@ fisher_enrichment <- function(sig.set, G, feat.tab, name=NA, adjust.method="BH",
 #' @noRd
 
 .fisher_enrichment_index <- function(sig.set, index, feat.tab, name=NA, adjust.method="BH", pwy.nchar=199){
+  if (is.null(adjust.method)) adjust.method <- "BH"
   n.universe <- nrow(feat.tab)
   ngenes <- lengths(index)
 

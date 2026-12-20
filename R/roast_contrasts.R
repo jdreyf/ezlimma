@@ -40,6 +40,7 @@ roast_contrasts <- function(object, G, feat.tab, grp=NULL, contrast.v, design=NU
                             block = NULL, correlation = NULL, adjust.method = "BH", min.nfeats=3, max.nfeats=1000, nrot=999,
                             alternative=c("two.sided", "less", "greater"), check.names=TRUE, pwy.nchar=199, seed=0){
   
+  if (is.null(adjust.method)) adjust.method <- "BH"
   fun <- match.arg(fun)
   alternative <- match.arg(alternative)
   stopifnot(!is.null(dim(object)), !is.null(rownames(object)), !is.null(colnames(object)), ncol(object) > 1,
@@ -48,7 +49,7 @@ roast_contrasts <- function(object, G, feat.tab, grp=NULL, contrast.v, design=NU
     length(weights)<=1 || all(dim(weights)==dim(object)) || length(weights)==nrow(object) || length(weights)==ncol(object),
     is.null(gene.weights) || length(gene.weights)==nrow(object),
     is.null(correlation) || (is.numeric(correlation) && length(correlation)==1),
-    !is.null(names(contrast.v)), names(contrast.v) %in% gsub("\\..+", "", colnames(feat.tab))
+    !is.null(names(contrast.v)), has_contrast_cols(names(contrast.v), colnames(feat.tab))
   )
   
   if (!is.null(block) && is.null(correlation))
@@ -109,6 +110,8 @@ roast_contrasts <- function(object, G, feat.tab, grp=NULL, contrast.v, design=NU
     # add propup & propdown from feat.tab if same contr
     contr.nm <- names(contrast.v)[i]
     contr.cols <- paste(contr.nm, c("logFC", "p"), sep=".")
+    # limma_contrasts removes spaces from contrast names
+    if (!all(contr.cols %in% colnames(feat.tab))) contr.cols <- gsub(" ", "", contr.cols)
     if (all(contr.cols %in% colnames(feat.tab))){
       prop.diff <- signif(prop_changed(feat.tab=feat.tab[, contr.cols, drop=FALSE], feat.lst=index), 2)
       res.tmp <- data.frame(res.tmp[, 1:2, drop=FALSE], prop.diff[rownames(res.tmp),, drop=FALSE], 

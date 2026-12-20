@@ -31,6 +31,8 @@ add_zcols <- function(toptab, stat.suffix="t", p.suffix="p"){
     p.colnm <- paste0(xx, sep, p.suffix)
     stats::qnorm(toptab[[p.colnm]]/2, lower.tail = FALSE) * sign(toptab[[stat.colnm]])
   })
+  # apply returns a vector if there is one row
+  z.mat <- matrix(z.mat, nrow=nrow(toptab))
   colnames(z.mat) <- gsub(pattern = paste0(stat.suffix, "$"), "z", stat.colnms)
   
   toptab2 <- toptab

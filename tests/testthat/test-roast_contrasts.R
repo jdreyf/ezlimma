@@ -145,3 +145,24 @@ test_that("weights NA, NULL & supplied match limma for all classes", {
     expect_equal(ez(M, weights=NULL), lim(y=M))
   }
 })
+
+test_that("contrast names with '.' or spaces", {
+  exp.res <- roast_contrasts(M, G=G, feat.tab=eztt, grp=grp, contrast.v=contr.v[3])
+  for (nm in c("Last3.vs.First3", "Last3 vs First3")){
+    cv <- setNames(contr.v[3], nm)
+    ft <- limma_contrasts(M, grp=grp, contrast.v=cv)
+    res <- roast_contrasts(M, G=G, feat.tab=ft, grp=grp, contrast.v=cv)
+    expect_equal(unname(as.list(res)), unname(as.list(exp.res)))
+    expect_true(paste0(nm, ".PropUpP05") %in% colnames(res))
+  }
+  # a prefix of another contrast's name isn't enough
+  expect_error(roast_contrasts(M, G=G, feat.tab=eztt, grp=grp, contrast.v=c(Last3vs="Last3-First3")))
+})
+
+test_that("missing p-values in feat.tab", {
+  ft <- eztt
+  ft["gene1", "Last3vsFirst3.p"] <- NA
+  res <- roast_contrasts(M, G=G, feat.tab=ft, grp=grp, contrast.v=contr.v[3])
+  res0 <- roast_contrasts(M, G=G, feat.tab=eztt, grp=grp, contrast.v=contr.v[3])
+  expect_equal(res$Last3vsFirst3.p, res0$Last3vsFirst3.p)
+})

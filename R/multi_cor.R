@@ -20,6 +20,7 @@
 #' @details Each column of \code{pheno.tab} is tested independently. Arguments \code{covariates}, \code{block}, and
 #' \code{correlation} only apply if \code{method="limma"}. When each individual \code{pheno.tab} column is tested, 
 #' if some samples have \code{NA}s for that column, those samples are omitted for that column only. 
+#' Samples with \code{NA}s in \code{covariates} are omitted for all columns.
 #' @export
 
 multi_cor <- function(object, pheno.tab, method=c("pearson", "spearman", "kendall", "limma"), reorder.rows=TRUE, 
@@ -33,12 +34,19 @@ multi_cor <- function(object, pheno.tab, method=c("pearson", "spearman", "kendal
     stopifnot(rownames(pheno.tab)==colnames(object))
   }
   
+  # samples with missing covariates can't be in a linear model
+  cov.ok <- rep(TRUE, ncol(object))
+  if (method=="limma" && !is.null(covariates)){
+    cov.ok <- rowSums(is.na(as.matrix(covariates))) == 0
+    if (any(!cov.ok)) message(sum(!cov.ok), " samples with NAs in covariates removed")
+  }
+  
   cor.mat <- NULL
   for (ind in 1:ncol(pheno.tab)){
     prefix.tmp <- ifelse(!is.null(prefix), paste(prefix, colnames(pheno.tab)[ind], sep="."), colnames(pheno.tab)[ind])
     if (method=="limma"){
       # na.omit() missing phenotypes in pheno.tab
-      ph.idx <- which(!is.na(pheno.tab[,ind]))
+      ph.idx <- which(!is.na(pheno.tab[,ind]) & cov.ok)
       object.tmp <- object[, ph.idx, drop=FALSE]
       
       # block is on samples, so should be modified in case of NAs, & NULL[ph.idx] is still NULL

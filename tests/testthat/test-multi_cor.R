@@ -105,3 +105,19 @@ test_that("phenotypes that aren't numeric, with covariates", {
   mc.num <- multi_cor(M, data.frame(grp=as.numeric(grp=="Last3"), row.names=colnames(M)), method="limma", covariates=covar)
   expect_equal(mc, mc.num)
 })
+
+test_that("missing covariates", {
+  covar.na <- covar
+  covar.na[2] <- NA
+  ph <- data.frame(a=pheno.v, b=pheno2, row.names=colnames(M))
+  expect_message(mc <- multi_cor(M, ph, method="limma", covariates=covar.na, reorder.rows=FALSE), "1 samples")
+  expect_equal(mc$a.p, limma_cor(M[, -2], design=model.matrix(~1+pheno.v[-2]+covar[-2]), reorder.rows=FALSE)$p)
+  ok <- !is.na(pheno2) & !is.na(covar.na)
+  expect_equal(mc$b.p, limma_cor(M[, ok], design=model.matrix(~1+pheno2[ok]+covar[ok]), reorder.rows=FALSE)$p)
+  # block stays aligned
+  block <- c("a", "a", "b", "b", "c", "c")
+  expect_message(mc.b <- multi_cor(M, ph[, 1, drop=FALSE], method="limma", covariates=covar.na, reorder.rows=FALSE, block=block, 
+                                   correlation=0.3))
+  expect_equal(mc.b$a.p, limma_cor(M[, -2], design=model.matrix(~1+pheno.v[-2]+covar[-2]), reorder.rows=FALSE, block=block[-2], 
+                                   correlation=0.3)$p)
+})

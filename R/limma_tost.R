@@ -29,6 +29,7 @@ limma_tost <- function(object, grp=NULL, contrast.v, tost.lfc, design=NULL, weig
     colnames(design) <- sub("grp", "", colnames(design), fixed=TRUE)
   }
   
+  if (is.null(adjust.method)) adjust.method <- "BH"
   # given weights have length > 1, whereas lmFit uses object$weights if weights is NULL or missing
   if (length(weights) > 1){
     if (!is.matrix(object) && !is.null(object$weights)){ warning("object$weights are being ignored") }

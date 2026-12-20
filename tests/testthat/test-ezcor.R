@@ -40,3 +40,17 @@ test_that("one feature", {
   expect_equal(dimnames(res), list("gene1", c("a.cor", "a.p", "a.FDR")))
   expect_equal(res[1, "a.p"], cor.test(M[1,], pheno.v)$p.value)
 })
+
+test_that("features with too few values are NA", {
+  mm <- M
+  mm[1, 1:4] <- NA
+  mm[2, 1:5] <- NA
+  for (meth in c("pearson", "kendall", "spearman")){
+    res <- ezcor(mm, pheno.v, method=meth, reorder.rows=FALSE)
+    expect_equal(colnames(res), colnames(ezcor(M, pheno.v, method=meth)))
+    expect_true(all(is.na(res[2,])))
+    expect_equal(is.na(res[1, "p"]), meth=="pearson")
+    expect_equal(res[-(1:2), "p"], ezcor(M, pheno.v, method=meth, reorder.rows=FALSE)[-(1:2), "p"])
+  }
+  expect_error(ezcor(M, setNames(c(1, 2, NA, NA, NA, NA), colnames(M))), "phenotype")
+})

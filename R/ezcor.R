@@ -17,13 +17,21 @@
 # limma_cor params > limma_contrasts params 
 ezcor <- function(object, phenotype, method="pearson", reorder.rows=TRUE, 
                   prefix=NULL, adjust.method="BH", alternative="two.sided", check.names=TRUE){
+  if (is.null(adjust.method)) adjust.method <- "BH"
   stopifnot(length(phenotype)==ncol(object))
   if (check.names){
     stopifnot(names(phenotype)==colnames(object))
   }
   
+  method <- match.arg(method, c("pearson", "kendall", "spearman"))
+  # cor.test gives an error for fewer pairs
+  min.pairs <- ifelse(method=="pearson", yes=3, no=2)
+  if (sum(!is.na(phenotype)) < min.pairs) stop("phenotype needs at least ", min.pairs, " values that aren't missing.")
+  est.nm <- c(pearson="cor", kendall="tau", spearman="rho")[[method]]
+  
   # res.tmp$estimate has cor, res.tmp$statistic has t-stat
   res.mat <- t(apply(X=object, MARGIN=1, FUN=function(v){ 
+    if (sum(!is.na(v) & !is.na(phenotype)) < min.pairs) return(stats::setNames(c(NA_real_, NA_real_), c(est.nm, "p")))
     res.tmp <- stats::cor.test(v, phenotype, method=method, alternative=alternative)
     return(c(res.tmp$estimate, p=res.tmp$p.value))
   }))

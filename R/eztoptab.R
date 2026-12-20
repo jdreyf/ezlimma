@@ -15,8 +15,14 @@
 # assume that if "logFC" in cols, then want "FC"
 # limma_contrasts tests one coef at a time
 eztoptab <- function(fit, cols=c("P.Value", "adj.P.Val", "logFC"), adjust.method="BH", prefix=NULL, coef=NULL){
+  if (is.null(adjust.method)) adjust.method <- "BH"
   stopifnot(length(cols)>=1, cols %in% c("CI.L", "CI.R", "AveExpr", "z", "t", "F", "P.Value", "adj.P.Val", "B", "logFC", "SE"))
   confint.bool <- ifelse(any(c("CI.L", "CI.R") %in% cols), yes = TRUE, no = FALSE)
+  # unmoderated fits don't have the components that topTable needs for confidence intervals
+  if (confint.bool && is.null(fit$s2.post)){
+    fit$s2.post <- fit$sigma^2
+    fit$df.total <- fit$df.residual
+  }
   
   if (!is.null(coef) && length(coef)>=2){
     # topTable tests all coefficients using F-test if at least 2 of them
@@ -46,6 +52,12 @@ eztoptab <- function(fit, cols=c("P.Value", "adj.P.Val", "logFC"), adjust.method
       if (is.null(rnms) || anyDuplicated(rnms)) rnms <- seq_along(se)
       tt$SE <- unname(se[match(rownames(tt), rnms)])
     }
+  }
+  
+  missing.cols <- setdiff(cols, colnames(tt))
+  if (length(missing.cols) > 0){
+    stop("These cols are not available for this test: ", paste(missing.cols, collapse=", "), ".", 
+         if ("B" %in% missing.cols) " B needs moderated statistics without treat.lfc.", call. = FALSE)
   }
   
   # FC

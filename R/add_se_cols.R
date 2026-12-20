@@ -26,6 +26,8 @@ add_se_cols <- function(toptab, lfc.suffix="logFC", t.suffix="t"){
     t.colnm <- paste0(xx, sep, t.suffix)
     toptab[, lfc.colnm]/toptab[, t.colnm]
   })
+  # apply returns a vector if there is one row
+  se.mat <- matrix(se.mat, nrow=nrow(toptab))
   colnames(se.mat) <- gsub(pattern = paste0(lfc.suffix, "$"), "SE", lfc.colnms)
   
   toptab2 <- toptab

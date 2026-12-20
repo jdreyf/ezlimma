@@ -29,3 +29,8 @@ test_that("preserves rownames", {
   eztt3.se <- add_se_cols(eztt3)
   expect_true(all(rownames(eztt3.se) == rownames(eztt3)))
 })
+
+test_that("one row", {
+  tab <- data.frame(a.logFC=c(2, -1), a.t=c(4, -3), b.logFC=c(1, 3), b.t=c(0.4, 5), row.names=c("g1", "g2"))
+  expect_equal(ezlimma:::add_se_cols(tab[1,]), ezlimma:::add_se_cols(tab)[1,])
+})

@@ -46,3 +46,8 @@ test_that("works on tibbles", {
   expect_equal(rownames(eztt), eztt.tib.z$gene)
   expect_equal(eztt.z$First3.z, eztt.tib.z$First3.z)
 })
+
+test_that("one row", {
+  tab <- data.frame(a.t=c(2, -1), a.p=c(0.05, 0.3), b.t=c(1, 3), b.p=c(0.4, 0.01), row.names=c("g1", "g2"))
+  expect_equal(ezlimma:::add_zcols(tab[1,]), ezlimma:::add_zcols(tab)[1,])
+})

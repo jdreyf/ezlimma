@@ -51,3 +51,40 @@ test_that("SE matches limma", {
   tt <- eztoptab(fit.nonm, coef=1, cols=c("logFC", "SE", "t"))
   expect_equal(tt$SE, tt$logFC/tt$t)
 })
+
+test_that("confidence intervals of unmoderated statistics match OLS", {
+  res <- limma_contrasts(M, grp=grp, contrast.v=contr.v[3], moderated=FALSE, cols=c("logFC", "CI.L", "CI.R", "P.Value"))
+  tt <- t.test(M["gene1", grp=="Last3"], M["gene1", grp=="First3"], var.equal=TRUE)
+  expect_equal(unlist(res["gene1", c("Last3vsFirst3.CI.L", "Last3vsFirst3.CI.R")], use.names=FALSE), as.numeric(tt$conf.int))
+  # moderated isn't changed
+  res <- limma_contrasts(M, grp=grp, contrast.v=contr.v[3], cols=c("logFC", "CI.L", "CI.R", "P.Value"))
+  lim <- topTable(eBayes(contrasts.fit(lmFit(M, design), c(-1, 1))), number=Inf, confint=TRUE)
+  expect_equal(res[rownames(lim), "Last3vsFirst3.CI.L"], lim$CI.L)
+})
+
+test_that("cols that aren't available", {
+  expect_error(limma_contrasts(M, grp=grp, contrast.v=contr.v[3], moderated=FALSE, cols=c("logFC", "B")), "moderated")
+  expect_error(limma_contrasts(M, grp=grp, contrast.v=contr.v[3], treat.lfc=0.1, cols=c("logFC", "B")), "moderated")
+})
+
+test_that("z & SE with one feature", {
+  cols <- c("logFC", "t", "z", "SE", "P.Value")
+  f <- function(x) limma_contrasts(x, grp=grp, contrast.v=contr.v[3], moderated=FALSE, cols=cols)["gene1",]
+  expect_equal(f(M["gene1",, drop=FALSE]), f(M))
+})
+
+test_that("adjust.method NULL is BH", {
+  expect_equal(limma_contrasts(M, grp=grp, contrast.v=contr.v, adjust.method=NULL), limma_contrasts(M, grp=grp, contrast.v=contr.v))
+  expect_equal(limma_cor(M, pheno.v, adjust.method=NULL), limma_cor(M, pheno.v))
+  expect_equal(ezcor(M, pheno.v, adjust.method=NULL), ezcor(M, pheno.v))
+  f.tost <- function(...) limma_tost(M, grp=grp, contrast.v=contr.v[3], tost.lfc=0.3, ...)
+  expect_equal(f.tost(adjust.method=NULL), f.tost())
+  f.rc <- function(...) roast_contrasts(M, G=G, feat.tab=eztt, grp=grp, contrast.v=contr.v[3], ...)
+  expect_equal(f.rc(adjust.method=NULL), f.rc())
+  f.cor <- function(...) roast_cor(M, G=G, feat.tab=eztt, pheno=pheno.v, ...)
+  expect_equal(f.cor(adjust.method=NULL), f.cor())
+  f.fe <- function(...) fisher_enrichment(list(top=rownames(eztt)[1:20]), G=G, feat.tab=eztt, ...)
+  expect_equal(f.fe(adjust.method=NULL), f.fe())
+  f.cam <- function(...) ezcamerapr(M[, 1:2], G=G, feat.tab=eztt, ...)
+  expect_equal(f.cam(adjust.method=NULL), f.cam())
+})

@@ -34,6 +34,7 @@
 
 ezcamerapr <- function(stats.tab, G, feat.tab, name=NA, adjust.method ="BH", alternative=c("two.sided", "greater", "less", "Up", "Down"),
                       min.nfeats=3, max.nfeats=1000, inter.gene.cor=0.01, pwy.nchar=199){
+  if (is.null(adjust.method)) adjust.method <- "BH"
   alternative <- match.arg(alternative)
   if (is.data.frame(stats.tab)){ stats.tab <- as.matrix(stats.tab) }
   stopifnot(!is.null(rownames(stats.tab)), !is.null(colnames(stats.tab)), rownames(stats.tab) %in% rownames(feat.tab),

@@ -50,6 +50,7 @@ roast_cor <- function(object, G, feat.tab=NULL, name=NA, phenotype = NULL, desig
                     fun="fry", set.statistic = "mean", weights = NA, gene.weights=NULL,
                     trend = FALSE, block = NULL, correlation = NULL, prefix=NULL, adjust.method = "BH",
                     alternative="two.sided", nrot=999, check.names=TRUE, pwy.nchar=199, seed=0){
+  if (is.null(adjust.method)) adjust.method <- "BH"
 
   stopifnot(!is.null(dim(object)), !is.null(rownames(object)), !is.null(colnames(object)), ncol(object) > 1,
             !is.null(design)|!is.null(phenotype),

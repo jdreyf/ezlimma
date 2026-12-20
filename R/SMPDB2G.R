@@ -23,7 +23,8 @@ SMPDB2G <- function(smpdb.prot, smpdb.met, exclude.pwy.subj=NA){
   smpdb.met <- smpdb.met[!is.na(smpdb.met$ChEBI.ID),]
   
   smpdb.prot$feat.name <- smpdb.prot$Gene.Name
-  smpdb.met$feat.name <- paste0('CHEBI:', smpdb.met$ChEBI.ID)
+  # sprintf, unlike paste0, returns nothing if there are no metabolites
+  smpdb.met$feat.name <- sprintf('CHEBI:%s', as.character(smpdb.met$ChEBI.ID))
 
   smpdb.tab <- rbind(smpdb.prot[,c('Pathway.Name', 'feat.name')], smpdb.met[,c('Pathway.Name', 'feat.name')])
 
