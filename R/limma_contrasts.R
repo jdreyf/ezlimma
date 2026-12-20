@@ -12,8 +12,9 @@
 #' estimated.
 #' @param weights Non-negative observation weights. Can be a numeric matrix of individual weights of same size as the 
 #' \code{object}, or a numeric vector of sample weights with length \code{ncol(object)}, or a numeric vector of gene 
-#' weights with length equal to \code{nrow(object)}. Set to \code{NULL} to ignore \code{object$weights}. 
-#' \code{weights=NA} (with length one) doesn't pass weights to \code{limma}.
+#' weights with length equal to \code{nrow(object)}. If \code{NA} (with length one) or \code{NULL}, 
+#' then \code{object$weights} are used if these exist, like in \code{\link[limma]{lmFit}}. Otherwise, the given weights 
+#' replace \code{object$weights}. To ignore \code{object$weights}, set \code{object$weights <- NULL} first.
 #' @param trend Logical; should an intensity-trend be allowed for the prior variance? Default is that the prior variance 
 #' is constant.
 #' @param ndups Positive integer giving the number of times each distinct probe is measured in each sample. See Details.
@@ -32,7 +33,7 @@
 #' which is \code{treat.lfc=log2(1.1)}. Limma Treat tests for logFC's outside the interval [-treat.lfc, treat.lfc].
 #' @param moderated Logical; should \code{\link[limma]{eBayes}} be used? Otherwise an unmoderated version for 
 #' \pkg{limma} to produce ordinary least squares statistics is used.
-#' @param check.names Logical; should \code{names(grp)==rownames(object)} be checked? Ignored if \code{is.null(design)}
+#' @param check.names Logical; should \code{names(grp)==colnames(object)} be checked? Ignored if \code{is.null(design)}
 #' and \code{add.means} is \code{FALSE}.
 #' @param cols Columns of \code{topTable} output to include. Possibilities include 
 #' \code{"logFC", "SE", "AveExpr", "z", "t", "P.Value", "adj.P.Val", "CI.L", "CI.R", "B"}. Some of these column names are then changed here. 
@@ -52,7 +53,8 @@
 #' 
 #' When \code{moderated} is FALSE, an error is generated if \code{!is.null(treat.lfc)} or \code{trend} is TRUE.
 #' 
-#' Cols \code{CI.L} and \code{CI.R} give the 95% confidence interval of the \code{logFC}. \code{SE} gives the empirical Bayes standard error.
+#' Cols \code{CI.L} and \code{CI.R} give the 95% confidence interval of the \code{logFC}. \code{SE} gives the standard error of the 
+#' \code{logFC}, which is the empirical Bayes standard error if \code{moderated} is \code{TRUE}.
 #'   
 #' @references McCarthy DJ & Smyth GK (2009). Testing significance relative to a fold-change threshold is a TREAT. 
 #' Bioinformatics 25, 765-771.

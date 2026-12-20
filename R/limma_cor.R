@@ -11,11 +11,11 @@
 #' @param reduce.df Number degrees of freedom to subtract from residual. This may be necessary if 
 #' \code{\link[limma]{removeBatchEffect}} was previously applied to \code{object}. Must be <= \code{df.residual} 
 #' returned by \code{\link[limma]{lmFit}}.
-#' @param check.names Logical; should \code{names(phenotype)==rownames(object)} be checked?
+#' @param check.names Logical; should \code{names(phenotype)==colnames(object)} be checked?
 #' @inheritParams limma_contrasts
 #' @return Data frame.
 #' @details Exactly one of \code{design} or \code{phenotype} must be non-null. If \code{design} is \code{NULL} and 
-#' \code{phenotype} is given, design will be calculated as \code{model.matrix(~0+phenotype)}. See further details 
+#' \code{phenotype} is given, design will be calculated as \code{model.matrix(~1+phenotype)}. See further details 
 #' in \code{\link[limma]{lmFit}}.
 #' 
 #' The defaults of arguments \code{ndups} and \code{spacing} are set to \code{NULL}, 

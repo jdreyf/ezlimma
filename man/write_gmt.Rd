@@ -9,7 +9,7 @@ write_gmt(gmt.lst, file.gmt)
 \arguments{
 \item{gmt.lst}{List of gene sets. Each element has a gene set \code{name}, \code{description}, and \code{genes}.}
 
-\item{file.gmt}{Name of the GMT file to write to. \code{.gmt} is appended.}
+\item{file.gmt}{Name of the GMT file to write to, e.g. \code{"sets.gmt"}. It is replaced if it already exists.}
 }
 \value{
 Invisibly, \code{gmt.lst}.

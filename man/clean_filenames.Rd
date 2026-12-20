@@ -4,14 +4,18 @@
 \alias{clean_filenames}
 \title{Alter names to valid filenames}
 \usage{
-clean_filenames(nm, nm.nchar = 199)
+clean_filenames(nm, nm.nchar = 199, ignore.case = FALSE)
 }
 \arguments{
 \item{nm}{Character vector of names.}
 
 \item{nm.nchar}{Numeric maximum number of characters allowed in \code{nm}.}
+
+\item{ignore.case}{Logical; should names that differ only by case be treated as duplicates? Windows treats these as 
+the same file.}
 }
 \description{
 Alter names to be valid filenames in both Linux and Windows, and ensure they are unique. Improper characters 
-are replaced with "_". Filenames are limited to 199 characters for Windows.
+are replaced with "_". Filenames are limited to 199 characters for Windows. Names that are the same after this are made 
+unique by adding "_" or, if they're at the limit, by ending in "_2", "_3", etc.
 }

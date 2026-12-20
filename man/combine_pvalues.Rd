@@ -39,7 +39,9 @@ Z-transform method is used to combine p-values across rows, similarly to using u
 p-values of zero or one to avoid generating z-scores of infinite magnitude. \code{NA}s are omitted, so each row is 
 combined over its non-missing p-values.
 
-\code{stat.cols} are ignored if \code{alternative} is \code{"two.sided"}. Otherwise, they should match \code{p.cols}.
+\code{stat.cols} are ignored if \code{alternative} is \code{"two.sided"}. Otherwise, they are paired with \code{p.cols} by 
+the prefix of their column names, e.g. \code{"AvsB.p"} and \code{"AvsB.logFC"}. They are paired by order if all are given as 
+indices or if none of their prefixes match. If a statistic is missing, its one-sided p-value is missing.
 }
 \examples{
  tab <- data.frame(foo.p=(1:9)/9, bar.p=(9:1)/9)

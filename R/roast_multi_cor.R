@@ -1,4 +1,4 @@
-# Test association of gene sets to multiple phenotypes using rotation testing with output
+#' Test association of gene sets to multiple phenotypes using rotation testing with output
 #' to Excel
 #'
 #' Test association of gene sets to multiple phenotypes while adjusting for \code{covariates} using rotation testing with
@@ -11,6 +11,8 @@
 #' @inheritParams limma_contrasts
 #' @inheritParams limma_cor
 #' @inheritParams roast_contrasts
+#' @param correlation Numeric inter-technical replicate correlation, whose length is one or the number of columns of 
+#' \code{pheno.tab}. Must be given if \code{!is.null(block)}.
 #' @inheritParams multi_cor
 #' @return Data frame of gene set statistics.
 #' @inherit roast_contrasts details

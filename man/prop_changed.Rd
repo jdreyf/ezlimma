@@ -16,5 +16,5 @@ prop_changed(feat.tab, feat.lst, stat.col = 1, p.col = 2)
 \item{p.col}{Column name or column index with p-values.}
 }
 \description{
-Calculate proportion of features up & down at p=0.05 per pathway.
+Calculate proportion of features up & down at p=0.05 per pathway. Features with missing statistics or p-values are ignored.
 }

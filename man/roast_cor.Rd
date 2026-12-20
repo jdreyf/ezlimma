@@ -52,8 +52,9 @@ estimated.}
 
 \item{weights}{Non-negative observation weights. Can be a numeric matrix of individual weights of same size as the 
 \code{object}, or a numeric vector of sample weights with length \code{ncol(object)}, or a numeric vector of gene 
-weights with length equal to \code{nrow(object)}. Set to \code{NULL} to ignore \code{object$weights}. 
-\code{weights=NA} (with length one) doesn't pass weights to \code{limma}.}
+weights with length equal to \code{nrow(object)}. If \code{NA} (with length one) or \code{NULL}, 
+then \code{object$weights} are used if these exist, like in \code{\link[limma]{lmFit}}. Otherwise, the given weights 
+replace \code{object$weights}. To ignore \code{object$weights}, set \code{object$weights <- NULL} first.}
 
 \item{gene.weights}{Numeric vector of directional (positive or negative) genewise weights. These represent each 
 gene's contribution to pathways. They are not for precision weights, from \code{weights}. This vector must have 
@@ -83,7 +84,7 @@ list of options. A \code{NULL} value will result in the default adjustment metho
 
 \item{nrot}{Number of rotations used to estimate the p-values for \code{mroast}.}
 
-\item{check.names}{Logical; should \code{names(grp)==rownames(object)} be checked? Ignored if \code{is.null(design)}
+\item{check.names}{Logical; should \code{names(grp)==colnames(object)} be checked? Ignored if \code{is.null(design)}
 and \code{add.means} is \code{FALSE}.}
 
 \item{pwy.nchar}{Numeric maximum number of characters allowed in pathway name.}

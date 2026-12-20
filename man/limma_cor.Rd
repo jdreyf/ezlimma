@@ -38,8 +38,9 @@ estimated.}
 
 \item{weights}{Non-negative observation weights. Can be a numeric matrix of individual weights of same size as the 
 \code{object}, or a numeric vector of sample weights with length \code{ncol(object)}, or a numeric vector of gene 
-weights with length equal to \code{nrow(object)}. Set to \code{NULL} to ignore \code{object$weights}. 
-\code{weights=NA} (with length one) doesn't pass weights to \code{limma}.}
+weights with length equal to \code{nrow(object)}. If \code{NA} (with length one) or \code{NULL}, 
+then \code{object$weights} are used if these exist, like in \code{\link[limma]{lmFit}}. Otherwise, the given weights 
+replace \code{object$weights}. To ignore \code{object$weights}, set \code{object$weights <- NULL} first.}
 
 \item{trend}{Logical; should an intensity-trend be allowed for the prior variance? Default is that the prior variance 
 is constant.}
@@ -70,7 +71,7 @@ list of options. A \code{NULL} value will result in the default adjustment metho
 \code{\link[limma]{removeBatchEffect}} was previously applied to \code{object}. Must be <= \code{df.residual} 
 returned by \code{\link[limma]{lmFit}}.}
 
-\item{check.names}{Logical; should \code{names(phenotype)==rownames(object)} be checked?}
+\item{check.names}{Logical; should \code{names(phenotype)==colnames(object)} be checked?}
 
 \item{cols}{Columns of \code{topTable} output to include. Possibilities include 
 \code{"logFC", "SE", "AveExpr", "z", "t", "P.Value", "adj.P.Val", "CI.L", "CI.R", "B"}. Some of these column names are then changed here. 
@@ -85,7 +86,7 @@ Test correlation of each row of object to phenotype. By default, it uses the mod
 }
 \details{
 Exactly one of \code{design} or \code{phenotype} must be non-null. If \code{design} is \code{NULL} and 
-\code{phenotype} is given, design will be calculated as \code{model.matrix(~0+phenotype)}. See further details 
+\code{phenotype} is given, design will be calculated as \code{model.matrix(~1+phenotype)}. See further details 
 in \code{\link[limma]{lmFit}}.
 
 The defaults of arguments \code{ndups} and \code{spacing} are set to \code{NULL}, 

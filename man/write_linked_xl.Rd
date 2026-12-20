@@ -22,5 +22,6 @@ Invisibly, the data frame that's written to Excel.
 }
 \description{
 Create directory and write CSV files with stats from \code{feat.tab} per pathway, and write an Excel XLSX file 
-using package \code{writexl} that links to the CSVs.
+using package \code{writexl} that links to the CSVs. If the directory already exists, then its Excel file and the CSV files 
+in its "pathways" folder are replaced, and its other files are kept.
 }

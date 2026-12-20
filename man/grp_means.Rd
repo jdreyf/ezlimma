@@ -14,7 +14,7 @@ features (e.g. genes) and columns to samples. Must have row names that are non-d
 \code{ncol(object)}.}
 
 \item{args.lst}{List of arguments to be used in \code{do.call(limma::lmFit, args.list)}. It is only checked
-whether \code{is.null(args.lst$ndups)} and \code{is.null(args.lst$spacing)}, which could be true or false.}
+for \code{ndups}, \code{spacing}, and \code{block}, which could be \code{NULL}.}
 }
 \value{
 Matrix of features (e.g. genes) by groups of means of object with column names ending in \code{.avg}.

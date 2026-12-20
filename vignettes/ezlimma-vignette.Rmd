@@ -10,7 +10,7 @@ vignette: >
 ---
 
 ## Introduction
-Welcome to `ezlimma`. This package is a wrapper for the commonly used `limma` package, which makes `limma` easier to use and offers some functionality that adds value to `limma`'s functions, such as mediation analysis and allowing for writing pathway results to Excel workbooks that link to the feature-level (e.g. gene-level) results. It exposes some of `limma`'s parameters, such as those in `lmFit`; when the parameters are not exposed, `limma`'s default is used.
+Welcome to `ezlimma`. This package is a wrapper for the commonly used `limma` package, which makes `limma` easier to use and offers some functionality that adds value to `limma`'s functions, such as writing pathway results to Excel workbooks that link to the feature-level (e.g. gene-level) results. It exposes some of `limma`'s parameters, such as those in `lmFit`; when the parameters are not exposed, `limma`'s default is used.
 
 ## Install & load package
 See README.md.

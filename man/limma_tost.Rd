@@ -35,8 +35,9 @@ estimated.}
 
 \item{weights}{Non-negative observation weights. Can be a numeric matrix of individual weights of same size as the 
 \code{object}, or a numeric vector of sample weights with length \code{ncol(object)}, or a numeric vector of gene 
-weights with length equal to \code{nrow(object)}. Set to \code{NULL} to ignore \code{object$weights}. 
-\code{weights=NA} (with length one) doesn't pass weights to \code{limma}.}
+weights with length equal to \code{nrow(object)}. If \code{NA} (with length one) or \code{NULL}, 
+then \code{object$weights} are used if these exist, like in \code{\link[limma]{lmFit}}. Otherwise, the given weights 
+replace \code{object$weights}. To ignore \code{object$weights}, set \code{object$weights <- NULL} first.}
 
 \item{trend}{Logical; should an intensity-trend be allowed for the prior variance? Default is that the prior variance 
 is constant.}
@@ -53,7 +54,7 @@ list of options. A \code{NULL} value will result in the default adjustment metho
 
 \item{add.means}{Logical indicating if (unweighted) group means per row should be added to the output.}
 
-\item{check.names}{Logical; should \code{names(grp)==rownames(object)} be checked? Ignored if \code{is.null(design)}
+\item{check.names}{Logical; should \code{names(grp)==colnames(object)} be checked? Ignored if \code{is.null(design)}
 and \code{add.means} is \code{FALSE}.}
 }
 \description{

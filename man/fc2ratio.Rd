@@ -2,7 +2,7 @@
 % Please edit documentation in R/fc2ratio.R
 \name{fc2ratio}
 \alias{fc2ratio}
-\title{Transform fold-change (FC) into a ratio}
+\title{Transform fold-change (FC) into a proportional change}
 \usage{
 fc2ratio(FC)
 }
@@ -10,9 +10,10 @@ fc2ratio(FC)
 \item{FC}{Numeric vector of fold-changes.}
 }
 \value{
-Vector of corresponding ratios.
+Vector of corresponding proportional changes.
 }
 \description{
-Transform fold-change (FC) into a ratio. It's assumed \pkg{ezlimma} transformed a ratio less than 1 into
-a negative FC, e.g. a ratio of 0.5 gave a FC of -2. This function reverses that operation.
+Transform signed fold-change (FC) into the proportional change, \code{(new - old)/old}, which is the ratio 
+\code{new/old} minus one. It's assumed \pkg{ezlimma} transformed a ratio less than 1 into a negative FC, e.g. a ratio of 
+0.5 gave a FC of -2. So a FC of 2 gives 1 (a 100 percent increase) and a FC of -2 gives -0.5 (a 50 percent decrease).
 }

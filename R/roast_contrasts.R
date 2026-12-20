@@ -14,14 +14,15 @@
 #' @param gene.weights Numeric vector of directional (positive or negative) genewise weights. These represent each 
 #' gene's contribution to pathways. They are not for precision weights, from \code{weights}. This vector must have 
 #' length equal to \code{nrow(object)}. Only for \code{mroast}.
-#' @param adjust.method Method used to adjust the p-values for multiple testing. Used for \code{mroast} and only for \code{fry} when 
-#' \code{alternative} is not \code{"two.sided"}.
+#' @param adjust.method Method used to adjust the p-values for multiple testing. Options, in increasing conservatism, 
+#' include \code{"none"}, \code{"BH"}, \code{"BY"}, and \code{"holm"}. See \code{\link[stats]{p.adjust}} for the complete
+#' list of options. A \code{NULL} value will result in the default adjustment method, which is \code{"BH"}.
 #' @param min.nfeats Minimum number of features (e.g. genes) needed in a gene set for testing.
 #' @param max.nfeats Maximum number of features (e.g. genes) needed in a gene set for testing.
 #' @param nrot Number of rotations used to estimate the p-values for \code{mroast}.
 #' @param alternative Alternative hypothesis; must be one of \code{"two.sided"}, \code{"greater"} or \code{"less"}. 
 #' \code{"greater"} corresponds to positive association, \code{"less"} to negative association.
-#' @param check.names Logical; should \code{names(grp)==rownames(object)} be checked? Ignored if \code{is.null(design)}.
+#' @param check.names Logical; should \code{names(grp)==colnames(object)} be checked? Ignored if \code{is.null(design)}.
 #' @param pwy.nchar Numeric maximum number of characters allowed in pathway name.
 #' @param seed Integer seed to set for reproducility if \code{fun="mroast"}, since \code{mroast} uses random 
 #' simulations. Ignored if \code{fun="fry"}.

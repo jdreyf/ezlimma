@@ -54,8 +54,9 @@ estimated.}
 
 \item{weights}{Non-negative observation weights. Can be a numeric matrix of individual weights of same size as the 
 \code{object}, or a numeric vector of sample weights with length \code{ncol(object)}, or a numeric vector of gene 
-weights with length equal to \code{nrow(object)}. Set to \code{NULL} to ignore \code{object$weights}. 
-\code{weights=NA} (with length one) doesn't pass weights to \code{limma}.}
+weights with length equal to \code{nrow(object)}. If \code{NA} (with length one) or \code{NULL}, 
+then \code{object$weights} are used if these exist, like in \code{\link[limma]{lmFit}}. Otherwise, the given weights 
+replace \code{object$weights}. To ignore \code{object$weights}, set \code{object$weights <- NULL} first.}
 
 \item{gene.weights}{Numeric vector of directional (positive or negative) genewise weights. These represent each 
 gene's contribution to pathways. They are not for precision weights, from \code{weights}. This vector must have 
@@ -70,8 +71,9 @@ Must be \code{NULL} if \code{ndups > 1}.}
 \item{correlation}{Inter-duplicate or inter-technical replicate correlation. Must be given if 
 \code{ndups>1} or \code{!is.null(block)}.}
 
-\item{adjust.method}{Method used to adjust the p-values for multiple testing. Used for \code{mroast} and only for \code{fry} when 
-\code{alternative} is not \code{"two.sided"}.}
+\item{adjust.method}{Method used to adjust the p-values for multiple testing. Options, in increasing conservatism, 
+include \code{"none"}, \code{"BH"}, \code{"BY"}, and \code{"holm"}. See \code{\link[stats]{p.adjust}} for the complete
+list of options. A \code{NULL} value will result in the default adjustment method, which is \code{"BH"}.}
 
 \item{min.nfeats}{Minimum number of features (e.g. genes) needed in a gene set for testing.}
 
@@ -82,7 +84,7 @@ Must be \code{NULL} if \code{ndups > 1}.}
 \item{alternative}{Alternative hypothesis; must be one of \code{"two.sided"}, \code{"greater"} or \code{"less"}. 
 \code{"greater"} corresponds to positive association, \code{"less"} to negative association.}
 
-\item{check.names}{Logical; should \code{names(grp)==rownames(object)} be checked? Ignored if \code{is.null(design)}.}
+\item{check.names}{Logical; should \code{names(grp)==colnames(object)} be checked? Ignored if \code{is.null(design)}.}
 
 \item{pwy.nchar}{Numeric maximum number of characters allowed in pathway name.}
 

@@ -2,7 +2,8 @@
 % Please edit documentation in R/roast_multi_cor.R
 \name{roast_multi_cor}
 \alias{roast_multi_cor}
-\title{to Excel}
+\title{Test association of gene sets to multiple phenotypes using rotation testing with output
+to Excel}
 \usage{
 roast_multi_cor(
   object,
@@ -50,8 +51,9 @@ features (e.g. genes) and columns to samples. Must have row names that are non-d
 
 \item{weights}{Non-negative observation weights. Can be a numeric matrix of individual weights of same size as the 
 \code{object}, or a numeric vector of sample weights with length \code{ncol(object)}, or a numeric vector of gene 
-weights with length equal to \code{nrow(object)}. Set to \code{NULL} to ignore \code{object$weights}. 
-\code{weights=NA} (with length one) doesn't pass weights to \code{limma}.}
+weights with length equal to \code{nrow(object)}. If \code{NA} (with length one) or \code{NULL}, 
+then \code{object$weights} are used if these exist, like in \code{\link[limma]{lmFit}}. Otherwise, the given weights 
+replace \code{object$weights}. To ignore \code{object$weights}, set \code{object$weights <- NULL} first.}
 
 \item{gene.weights}{Numeric vector of directional (positive or negative) genewise weights. These represent each 
 gene's contribution to pathways. They are not for precision weights, from \code{weights}. This vector must have 
@@ -63,8 +65,8 @@ is constant.}
 \item{block}{Vector specifying a blocking variable on the samples. Has length = \code{ncol(object)}. 
 Must be \code{NULL} if \code{ndups > 1}.}
 
-\item{correlation}{Inter-duplicate or inter-technical replicate correlation. Must be given if 
-\code{ndups>1} or \code{!is.null(block)}.}
+\item{correlation}{Numeric inter-technical replicate correlation, whose length is one or the number of columns of 
+\code{pheno.tab}. Must be given if \code{!is.null(block)}.}
 
 \item{prefix}{Character string to add to beginning of column names. \code{NULL} does not add a prefix.}
 
@@ -81,7 +83,7 @@ list of options. A \code{NULL} value will result in the default adjustment metho
 
 \item{nrot}{Number of rotations used to estimate the p-values for \code{mroast}.}
 
-\item{check.names}{Logical; should \code{names(grp)==rownames(object)} be checked? Ignored if \code{is.null(design)}
+\item{check.names}{Logical; should \code{names(grp)==colnames(object)} be checked? Ignored if \code{is.null(design)}
 and \code{add.means} is \code{FALSE}.}
 
 \item{pwy.nchar}{Numeric maximum number of characters allowed in pathway name.}
