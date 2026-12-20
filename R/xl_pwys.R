@@ -15,7 +15,8 @@ xl_pwys <- function(pwy.tab, pwy.nchar=199){
 
   pwys <- rownames(pwy.tab)
   # don't allow invalid names in pwys, which are written as filenames
-  pwys.clean <- clean_filenames(pwys, nm.nchar=pwy.nchar)
+  # Windows treats names that differ only by case as the same file
+  pwys.clean <- clean_filenames(pwys, nm.nchar=pwy.nchar, ignore.case=TRUE)
   
   urls <- paste0("pathways/", pwys.clean, ".csv")
   xl_links <- writexl::xl_hyperlink(url=urls, value = pwys)
