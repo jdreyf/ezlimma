@@ -150,3 +150,48 @@ test_that("CI", {
   eztt.ci <- limma_contrasts(M, grp = grp, contrast.v = contr.v[1], cols = c("logFC", "P.Value", "adj.P.Val", "CI.L", "CI.R"))
   expect_true(all(eztt.ci$First3.CI.L < eztt.ci$First3.logFC & eztt.ci$First3.CI.R > eztt.ci$First3.logFC))
 })
+
+test_that("weights NA, NULL & supplied match limma", {
+  ez <- function(...) limma_contrasts(..., grp = grp, contrast.v = contr.v[3])[rownames(M), "Last3vsFirst3.p"]
+  lim <- function(...) unname(eBayes(contrasts.fit(lmFit(..., design=design), c(-1, 1)))$p.value[, 1])
+  ww2 <- ww[, ncol(ww):1]
+  expect_equal(ez(el, weights=NULL), lim(el))
+  expect_equal(ez(el, weights=NA), lim(el))
+  expect_equal(ez(el, weights=ww2), lim(M, weights=ww2))
+  expect_equal(ez(M, weights=NULL), lim(M))
+})
+
+test_that("ndups & spacing in object$printer", {
+  ma <- new("MAList", list(M=M, A=abs(M), printer=list(ndups=2, spacing=50)))
+  f <- function(object, ...) limma_contrasts(object, grp=grp, contrast.v=contr.v, correlation=0.3, ...)
+  exp.res <- f(M, ndups=2, spacing=50)
+  expect_equal(sort(rownames(exp.res)), sort(rownames(M)[1:50]))
+  expect_equal(f(ma), exp.res)
+  expect_equal(f(ma, ndups=2), exp.res)
+  expect_equal(f(ma, add.means=FALSE), exp.res[, -(1:2)])
+  expect_equal(f(ma, ndups=1), limma_contrasts(M, grp=grp, contrast.v=contr.v))
+  expect_error(limma_contrasts(ma, grp=grp, contrast.v=contr.v), "correlation")
+  # lmFit ignores duplicates if there's a block
+  block <- rep(1:3, 2)
+  expect_equal(f(ma, block=block), f(M, block=block))
+  # average of duplicates
+  expect_equal(exp.res["gene1", "First3.avg"], mean(M[c("gene1", "gene51"), 1:3]))
+})
+
+test_that("one feature in any class", {
+  exp.res <- limma_contrasts(M, grp = grp, contrast.v = contr.v, moderated = FALSE)["gene1",]
+  for (obj in list(M, as.data.frame(M), new("EList", list(E=M)))){
+    res <- limma_contrasts(obj[1,, drop=FALSE], grp = grp, contrast.v = contr.v, moderated = FALSE)
+    expect_equal(rownames(res), "gene1")
+    p.cols <- grep("p$|avg$|logFC$", colnames(res))
+    expect_equal(res[, p.cols], exp.res[, p.cols])
+    expect_equal(rownames(limma_contrasts(obj[1,, drop=FALSE], grp = grp, contrast.v = contr.v, add.means = FALSE)), "gene1")
+  }
+})
+
+test_that("one group", {
+  g1 <- rep("A", ncol(M))
+  res <- limma_contrasts(M, grp = g1, contrast.v = c(A="A"), design = matrix(1, ncol(M), 1, dimnames=list(NULL, "A")))
+  expect_equal(res[rownames(M), "A.avg"], unname(rowMeans(M)))
+  expect_equal(res$A.avg, res$A.logFC)
+})

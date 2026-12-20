@@ -16,6 +16,6 @@ df_signif <- function(tab, digits=8){
   tab.notnum <- tab[,!cols.num, drop=FALSE]
   tab2 <- data.frame(tab.num, tab.notnum, check.names=FALSE)
   # revert column names to original
-  tab2 <- tab2[,colnames(tab)]
+  tab2 <- tab2[,colnames(tab), drop=FALSE]
   return(tab2)
 }

@@ -77,7 +77,9 @@ limma_contrasts <- function(object, grp=NULL, contrast.v, design=NULL, weights=N
             is.null(ndups) || ndups < 2 || is.null(block),
             is.null(treat.lfc) || length(contrast.v)==1, moderated || !trend)
   
-  if ((!is.null(block) || (!is.null(ndups) && ndups > 1)) && is.null(correlation))
+  # ndups & spacing could be in object$printer
+  dups <- dup_layout(object=object, ndups=ndups, spacing=spacing, block=block)
+  if ((!is.null(block) || dups$ndups > 1) && is.null(correlation))
     stop("!is.null(block) or ndups>1, so correlation must not be NULL.")
   
   if (is.vector(object)) stop("'object' must be a matrix-like object; you can coerce it to one with 'as.matrix()'")
@@ -113,10 +115,7 @@ limma_contrasts <- function(object, grp=NULL, contrast.v, design=NULL, weights=N
   
   # if ndups>1, lmFit returns y$genes=uniquegenelist(y$probes,ndups=ndups,spacing=spacing), but does not fix row names
   # assign row names before multitoptab, since it reorders rows 
-  if (!is.null(ndups) && ndups >= 2){
-    if (is.null(spacing)) spacing <- 1
-    rownames(fit$coefficients) <- limma::uniquegenelist(rownames(object), ndups=ndups, spacing=spacing)
-  }
+  fit <- name_fit_rows(fit, object=object, dups=dups)
   
   contr.mat <- limma::makeContrasts(contrasts=contrast.v, levels=design)
   fit2 <- limma::contrasts.fit(fit, contr.mat)
@@ -139,13 +138,7 @@ limma_contrasts <- function(object, grp=NULL, contrast.v, design=NULL, weights=N
   
   # cbind grp means
   if (add.means){
-    # if only one row, need to fix rownames(mtt), also
-    if (nrow(object)==1){
-      grp.means <- as.matrix(t(tapply(object[1,], INDEX=grp, FUN=mean, na.rm=TRUE)))
-      rownames(grp.means) <- rownames(mtt) <- rownames(object)[1]
-    } else{
-      grp.means <- grp_means(object=object, grp=grp, args.lst = args.lst)
-    }
+    grp.means <- grp_means(object=object, grp=grp, args.lst = args.lst)
     mtt <- cbind(grp.means[rownames(mtt),,drop=FALSE], mtt)
   }
   return(mtt)

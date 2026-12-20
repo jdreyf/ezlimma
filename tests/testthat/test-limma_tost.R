@@ -44,3 +44,31 @@ test_that("tost matrix weights", {
   # wrong dimensions
   expect_error(limma_tost(object=M, grp = grp, contrast.v = contr.v[3], tost.lfc = log2(1.2), weights = ww[, -1]))
 })
+
+test_that("weights NA, NULL & supplied match limma", {
+  ez <- function(...) limma_tost(..., grp = grp, contrast.v = contr.v[3], tost.lfc = log2(1.2))[rownames(M), "Last3vsFirst3_tost.p"]
+  lim <- function(...){
+    fit <- eBayes(contrasts.fit(lmFit(..., design=design), c(-1, 1)))
+    se <- drop(fit$stdev.unscaled)*sqrt(fit$s2.post)
+    setNames(pt((abs(drop(fit$coefficients)) - log2(1.2))/se, df=fit$df.total), rownames(M))
+  }
+  ww2 <- ww[, ncol(ww):1]
+  expect_silent(p.null <- ez(el, weights=NULL))
+  expect_equal(p.null, lim(el))
+  expect_equal(ez(el, weights=NA), lim(el))
+  expect_warning(p.w <- ez(el, weights=ww2), "being ignored")
+  expect_equal(p.w, lim(M, weights=ww2))
+  expect_equal(ez(M, weights=NULL), lim(M))
+})
+
+test_that("adjusted p-value column is named by adjust.method", {
+  lt <- limma_tost(M, grp = grp, contrast.v = contr.v[3], tost.lfc = log2(1.2), adjust.method = "holm")
+  expect_false(any(grepl("FDR", colnames(lt))))
+  expect_equal(lt[, "Last3vsFirst3_tost.holm"], p.adjust(lt[, "Last3vsFirst3_tost.p"], method = "holm"))
+})
+
+test_that("one-row data frame", {
+  lt <- limma_tost(as.data.frame(M)["gene94",], grp = grp, contrast.v = contr.v[3], tost.lfc = log2(1.2))
+  expect_equal(lt, limma_tost(M["gene94",, drop=FALSE], grp = grp, contrast.v = contr.v[3], tost.lfc = log2(1.2)))
+  expect_equal(lt[1, "First3.avg"], mean(M["gene94", 1:3]))
+})

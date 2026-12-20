@@ -70,7 +70,9 @@ test_that("trend has effect", {
 })
 
 test_that("p adjust", {
-  expect_warning(roast_cor(M, G=G, feat.tab=eztt, pheno=pheno.v, fun="fry", adjust.method = "BY"))
+  expect_silent(fr.by <- roast_cor(M, G=G, feat.tab=eztt, pheno=pheno.v, fun="fry", adjust.method = "BY"))
+  expect_equal(fr.by$BY, p.adjust(fr.by$p, method = "BY"))
+  expect_equal(fr.by$Mixed.BY, p.adjust(fr.by$Mixed.p, method = "BY"))
   mr.by <- roast_cor(M, G=G, feat.tab=eztt, pheno=pheno.v, fun="mroast", adjust.method = "BY")
   expect_equal(colnames(mr.by)[ncol(mr.by)], "Mixed.BY")
 })
@@ -107,4 +109,41 @@ test_that("NA in phenotype with block or feature weights", {
   # matrix weights
   expect_message(rc.ww <- roast_cor(M, G=G, feat.tab=eztt, pheno=pheno2, weights=ww))
   expect_equal(rc.ww, roast_cor(M[, ok], G=G, feat.tab=eztt, pheno=pheno2[ok], weights=ww[, ok]))
+})
+
+test_that("adjusted p-values use adjust.method", {
+  for (fun in c("fry", "mroast")){
+    for (meth in c("holm", "bonferroni")){
+      rc <- roast_cor(M, G=G, feat.tab=eztt, pheno=pheno.v, fun=fun, adjust.method = meth)
+      expect_equal(rc[, meth], p.adjust(rc$p, method = meth))
+      expect_equal(rc[, paste0("Mixed.", meth)], p.adjust(rc$Mixed.p, method = meth))
+    }
+    # BH is from limma
+    rc.bh <- roast_cor(M, G=G, feat.tab=eztt, pheno=pheno.v, fun=fun)
+    des <- model.matrix(~pheno.v)
+    set.seed(0)
+    lim <- do.call(fun, c(list(y=M, index=fl, design=des, contrast=2), if (fun == "mroast") list(nrot=999)))
+    expect_equal(rc.bh$FDR, lim[rownames(rc.bh), "FDR"])
+  }
+})
+
+test_that("weights NA, NULL & supplied match limma", {
+  des <- model.matrix(~pheno.v)
+  ww2 <- ww[, ncol(ww):1]
+  for (fun in c("fry", "mroast")){
+    nrot <- if (fun == "mroast") list(nrot=999)
+    lim <- function(...) { set.seed(0); do.call(fun, c(list(index=fl, design=des, contrast=2, ...), nrot))[names(fl), "PValue"] }
+    ez <- function(...) roast_cor(..., G=G, feat.tab=eztt, pheno=pheno.v, fun=fun)[names(fl), "p"]
+    expect_silent(p.null <- ez(el, weights=NULL))
+    expect_silent(p.na <- ez(el, weights=NA))
+    expect_equal(p.null, lim(y=el))
+    expect_equal(p.na, lim(y=el))
+    expect_warning(p.w <- ez(el, weights=ww2), "being ignored")
+    expect_equal(p.w, lim(y=M, weights=ww2))
+    expect_equal(ez(M, weights=NULL), lim(y=M))
+  }
+})
+
+test_that("correlation is a single number", {
+  expect_error(roast_cor(M, G=G, feat.tab=eztt, pheno=pheno.v, block=rep(1:3, 2), correlation=c(0.1, 0.8)))
 })

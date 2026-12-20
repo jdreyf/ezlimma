@@ -58,6 +58,7 @@ roast_cor <- function(object, G, feat.tab=NULL, name=NA, phenotype = NULL, desig
             length(weights)<=1 || all(dim(weights)==dim(object)) ||
               length(weights)==nrow(object) || length(weights)==ncol(object),
             is.null(gene.weights) || length(gene.weights)==nrow(object),
+            is.null(correlation) || (is.numeric(correlation) && length(correlation)==1),
             is.na(name) || all(rownames(object) %in% rownames(feat.tab)))
 
   if (!is.null(block) && is.null(correlation))
@@ -66,9 +67,6 @@ roast_cor <- function(object, G, feat.tab=NULL, name=NA, phenotype = NULL, desig
   # only mroast takes some arguments
   if (fun=="fry" && (!is.null(gene.weights) || set.statistic!="mean")){
     warning("fry method does not take the argument gene.weights or set.statistic, so these will be ignored.")
-  }
-  if (fun=="fry" && alternative == "two.sided" && adjust.method!="BH"){
-    warning("When alternative is 'two.sided', fry method does not take the argument adjust.method, so it will be ignored.")
   }
 
   if (!is.null(phenotype)){
@@ -106,19 +104,16 @@ roast_cor <- function(object, G, feat.tab=NULL, name=NA, phenotype = NULL, desig
   }
   stopifnot(is.numeric(design[,2]))
   
-  # deal with weights
-  if (!is.matrix(object)){
-      if (!is.null(object$weights)){
-          # NULL has len = 0, given weights should have len > 1 -> only weights=NA has len 1
-          if (length(weights) != 1){
-            warning("object$weights are being ignored")
-          } else {
-              # weights = NA
-              if (is.null(dimnames(object$weights))) dimnames(object$weights) <- dimnames(object)
-              weights <- object$weights
-          }
-      }
-  }# end if(!is.matrix(object))
+  # deal with weights: given weights have length > 1, whereas NA & NULL mean to use object$weights if there are any
+  if (is.null(weights)) weights <- NA
+  if (!is.matrix(object) && !is.null(object$weights)){
+    if (length(weights) > 1){
+      warning("object$weights are being ignored")
+    } else {
+      if (is.null(dimnames(object$weights))) dimnames(object$weights) <- dimnames(object)
+      weights <- object$weights
+    }
+  }
   
   # run for contrast = 2
   # mroast vs fry x is.na(weights) vs not, so 4 conditions
@@ -143,6 +138,7 @@ roast_cor <- function(object, G, feat.tab=NULL, name=NA, phenotype = NULL, desig
                            adjust.method = adjust.method, nrot = nrot)
     }
   }
+  res <- adjust_roast_fdr(res, adjust.method=adjust.method)
   # need to coerce Direction from factor to char
   res$Direction <- as.character(res$Direction)
   

@@ -28,8 +28,23 @@ eztoptab <- function(fit, cols=c("P.Value", "adj.P.Val", "logFC"), adjust.method
     if ("z" %in% cols){
       tt <- add_zcols(tt, p.suffix = "P.Value")
     }
-    if ("SE" %in% cols){
-      tt <- add_se_cols(tt, lfc.suffix="logFC", t.suffix="t")
+    # tt has no logFC if it's from an F-test
+    if ("SE" %in% cols && "logFC" %in% colnames(tt)){
+      # can't use logFC/t, since t from limma::treat() isn't relative to a logFC of zero
+      coef.ind <- coef
+      if (is.null(coef.ind)){
+        # topTable tests the last coefficient for treat(), or else the only one that isn't the intercept
+        coef.ind <- seq_len(ncol(fit$coefficients))
+        if (is.null(fit$treat.lfc)) coef.ind <- coef.ind[!(colnames(fit$coefficients) %in% "(Intercept)") | length(coef.ind) == 1]
+        coef.ind <- max(coef.ind)
+      }
+      # unmoderated fits don't have s2.post
+      s2 <- if (is.null(fit$s2.post)) fit$sigma^2 else fit$s2.post
+      se <- as.matrix(fit$stdev.unscaled)[, coef.ind] * sqrt(s2)
+      # topTable names rows by index if there aren't unique row names
+      rnms <- rownames(fit$coefficients)
+      if (is.null(rnms) || anyDuplicated(rnms)) rnms <- seq_along(se)
+      tt$SE <- unname(se[match(rownames(tt), rnms)])
     }
   }
   

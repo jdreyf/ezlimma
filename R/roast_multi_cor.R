@@ -33,6 +33,11 @@ roast_multi_cor <- function(object, G, pheno.tab, feat.tab, name=NA, covariates=
               length(weights)==nrow(object) || length(weights)==ncol(object),
             is.null(gene.weights) || length(gene.weights)==nrow(object),
             is.na(name) || all(rownames(object) %in% rownames(feat.tab)))
+  if (!is.null(correlation) && !(is.numeric(correlation) && length(correlation) %in% c(1, ncol(pheno.tab)))){
+    stop("correlation must be numeric and have length one or ncol(pheno.tab).")
+  }
+  # one correlation per phenotype
+  if (length(correlation) == 1) correlation <- rep(correlation, times=ncol(pheno.tab))
   if (!is.null(covariates)) stopifnot(limma::isNumeric(covariates), !is.na(covariates))
   if (check.names) stopifnot(rownames(pheno.tab)==colnames(object))
 
@@ -69,7 +74,7 @@ roast_multi_cor <- function(object, G, pheno.tab, feat.tab, name=NA, covariates=
     rc.tmp <- .roast_cor_index(object=object[, ph.idx], index=index, index.int=index.int, feat.tab=NULL, name=NA,
                         phenotype = NULL, design = des.tmp, prefix=prefix.tmp, weights = weights.tmp,
                         fun=fun, set.statistic = set.statistic, gene.weights=gene.weights,
-                        trend = trend, block = block.tmp, correlation = correlation, adjust.method = adjust.method,
+                        trend = trend, block = block.tmp, correlation = correlation[ind], adjust.method = adjust.method,
                         alternative=alternative, nrot=nrot, check.names=check.names, pwy.nchar=pwy.nchar, seed=seed)
     
     if (is.null(rc.mat)){ 

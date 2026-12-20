@@ -26,7 +26,8 @@ two2one_tailed <- function(tab, p.cols="p|PValue", stat.cols="logFC|slope|cor|rh
   stopifnot(ncol(tab) >= 1, nrow(tab) >= 1, !is.null(colnames(tab)))
   alternative <- match.arg(alternative)
   p.colnms <- grep_cols(tab, p.cols=p.cols)
-  stat.colnms <- grep_cols(tab, stat.cols=stat.cols)
+  stat.colnms <- pair_stat_cols(p.colnms=p.colnms, stat.colnms=grep_cols(tab, stat.cols=stat.cols), 
+                                p.cols=p.cols, stat.cols=stat.cols)
   # columns either numeric or up/down
   # if matrix, must include numeric b/c of p-values
   if (is.data.frame(tab)){
@@ -68,5 +69,7 @@ two2one_tailed <- function(tab, p.cols="p|PValue", stat.cols="logFC|slope|cor|rh
       new_pv[opp.ind] <- 1 - new_pv[opp.ind]
     }
   }
+  # direction is unknown if stat is missing
+  new_pv[is.na(sign.mat)] <- NA
   new_pv
 }

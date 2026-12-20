@@ -47,6 +47,7 @@ roast_contrasts <- function(object, G, feat.tab, grp=NULL, contrast.v, design=NU
     length(weights)!=1 || is.na(weights), length(weights)<=1 || (is.numeric(weights) && all(weights>=0) && !all(is.na(weights))), 
     length(weights)<=1 || all(dim(weights)==dim(object)) || length(weights)==nrow(object) || length(weights)==ncol(object),
     is.null(gene.weights) || length(gene.weights)==nrow(object),
+    is.null(correlation) || (is.numeric(correlation) && length(correlation)==1),
     !is.null(names(contrast.v)), names(contrast.v) %in% gsub("\\..+", "", colnames(feat.tab))
   )
   
@@ -56,9 +57,6 @@ roast_contrasts <- function(object, G, feat.tab, grp=NULL, contrast.v, design=NU
   # only mroast takes some arguments
   if (fun=="fry" && (!is.null(gene.weights) || set.statistic!="mean")){
     warning("fry method does not take the argument gene.weights or set.statistic, so these will be ignored.")
-  }
-  if (fun=="fry" && alternative == "two.sided" && adjust.method!="BH"){
-    warning("When alternative is 'two.sided', fry method does not take the argument adjust.method, so it will be ignored.")
   }
   
   if (fun=="mroast") set.seed(seed=seed)
@@ -81,18 +79,15 @@ roast_contrasts <- function(object, G, feat.tab, grp=NULL, contrast.v, design=NU
   contr.mat <- limma::makeContrasts(contrasts = contrast.v, levels = design)
   args.lst <- list(y=object, index=index.int, design=design, block = block, correlation = correlation, trend=trend)
   
-  # deal with weights
-  if (!is.matrix(object)){
-    if (!is.null(object$weights)){
-      if (length(weights) != 1){
-        warning("object$weights are being ignored")
-        args.lst <- c(args.lst, list(weights=weights))
-      } else {
-        if (is.null(dimnames(object$weights))) dimnames(object$weights) <- dimnames(object)
-        args.lst <- c(args.lst, list(weights=object$weights))
-      }
-    }
-  } else if (length(weights) != 1) args.lst <- c(args.lst, list(weights=weights))
+  # deal with weights: given weights have length > 1, whereas NA & NULL mean to use object$weights if there are any
+  has.obj.weights <- !is.matrix(object) && !is.null(object$weights)
+  if (length(weights) > 1){
+    if (has.obj.weights) warning("object$weights are being ignored")
+    args.lst <- c(args.lst, list(weights=weights))
+  } else if (has.obj.weights){
+    if (is.null(dimnames(object$weights))) dimnames(object$weights) <- dimnames(object)
+    args.lst <- c(args.lst, list(weights=object$weights))
+  }
   
   # run fry or mroast for each contrast
   # block & correlation from lmFit, trend from eBayes
@@ -107,6 +102,7 @@ roast_contrasts <- function(object, G, feat.tab, grp=NULL, contrast.v, design=NU
       # PropUp & PropDown don't use feat.tab & threshold at z=sqrt(2) -> p=0.1
       res.tmp <- res.tmp[, setdiff(colnames(res.tmp), c("PropDown", "PropUp"))]
     }# end roast
+    res.tmp <- adjust_roast_fdr(res.tmp, adjust.method=adjust.method)
     # need to coerce "direction" from factor to char
     res.tmp$Direction <- as.character(res.tmp$Direction)
     

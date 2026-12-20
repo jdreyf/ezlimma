@@ -164,3 +164,28 @@ test_that("ndups & spacing", {
   expect_lt(lc.dups["gene1", "slope"], 0)
   expect_lt(lc.dups2["gene1", "slope"], 0)
 })
+
+test_that("weights NA, NULL & supplied match limma", {
+  ez <- function(...) limma_cor(..., phenotype = pheno.v, reorder.rows = FALSE)$p
+  lim <- function(...) unname(eBayes(lmFit(..., design=model.matrix(~pheno.v)))$p.value[, 2])
+  ww2 <- ww[, ncol(ww):1]
+  expect_equal(ez(el, weights=NULL), lim(el))
+  expect_equal(ez(el, weights=NA), lim(el))
+  expect_equal(ez(el, weights=ww2), lim(M, weights=ww2))
+  expect_equal(ez(M, weights=NULL), lim(M))
+})
+
+test_that("ndups & spacing in object$printer", {
+  ma <- new("MAList", list(M=M, A=abs(M), printer=list(ndups=2, spacing=50)))
+  cols <- c("P.Value", "adj.P.Val", "logFC")
+  exp.res <- limma_cor(M, phenotype=pheno.v, ndups=2, spacing=50, correlation=0.3, cols=cols)
+  expect_equal(limma_cor(ma, phenotype=pheno.v, correlation=0.3, cols=cols), exp.res)
+  expect_equal(limma_cor(ma, phenotype=pheno.v, ndups=2, correlation=0.3, cols=cols), exp.res)
+})
+
+test_that("one feature", {
+  lc1 <- limma_cor(M[1,, drop=FALSE], phenotype=pheno.v, moderated=FALSE)
+  expect_equal(rownames(lc1), "gene1")
+  expect_equal(lc1$p, summary(lm(M[1,] ~ pheno.v))$coefficients[2, 4])
+  expect_equal(limma_cor(M[1,, drop=FALSE], phenotype=pheno.v, moderated=FALSE, reorder.rows=FALSE), lc1)
+})

@@ -21,7 +21,7 @@ grep_cols <- function(tab, p.cols=NULL, stat.cols=NULL){
     }
     if (length(colnms) == 0) stop("Cannot find p cols: '", p.cols, "'.", call. = FALSE)
     if (any(tab[, colnms] < 0 | tab[, colnms] > 1, na.rm = TRUE)) stop("p-values must be 0 <= p <= 1.")
-    if (any(colMeans(is.na(as.matrix(tab[, colnms]))) == 1)) stop("P-value columns must not be all NA.")
+    if (any(colMeans(is.na(as.matrix(tab[, colnms, drop=FALSE]))) == 1)) stop("P-value columns must not be all NA.")
   } else {
     if (is.numeric(stat.cols)){
       colnms <- colnames(tab)[stat.cols]

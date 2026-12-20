@@ -29,12 +29,15 @@ limma_tost <- function(object, grp=NULL, contrast.v, tost.lfc, design=NULL, weig
     colnames(design) <- sub("grp", "", colnames(design), fixed=TRUE)
   }
   
-  if (length(weights)!=1 || !is.na(weights)){
+  # given weights have length > 1, whereas lmFit uses object$weights if weights is NULL or missing
+  if (length(weights) > 1){
     if (!is.matrix(object) && !is.null(object$weights)){ warning("object$weights are being ignored") }
     fit <- limma::lmFit(object, design=design, block = block, correlation = correlation, weights=weights)
   } else {
     fit <- limma::lmFit(object, design=design, block = block, correlation = correlation)
   }
+  
+  fit <- name_fit_rows(fit, object=object, dups=dup_layout(object=object, block=block))
   
   contr.mat <- limma::makeContrasts(contrasts=contrast.v, levels=design)
   fit2 <- limma::contrasts.fit(fit, contr.mat)
@@ -46,8 +49,6 @@ limma_tost <- function(object, grp=NULL, contrast.v, tost.lfc, design=NULL, weig
     stopifnot(colnames(fit2$contrasts)==contrast.v)
     colnames(fit2$contrasts) <- names(contrast.v)
   }
-  # limma loses rowname if object has only one row
-  if (nrow(object) == 1) rownames(fit2$coefficients) <- rownames(object)
   
   # tost
   stopifnot(ncol(fit2$coefficients)==1)
@@ -58,19 +59,14 @@ limma_tost <- function(object, grp=NULL, contrast.v, tost.lfc, design=NULL, weig
   pv <- stats::pt(tstat.right, df=fit2$df.total, lower.tail=TRUE)
   qv <- stats::p.adjust(pv, method=adjust.method)
   mtt <- cbind(fit2$coefficients, tstat.right, pv, qv)
-  colnames(mtt) <- paste0(names(contrast.v), "_tost.", c("logFC", "t", "p", "FDR"))
+  # change FDR to appropriate adjustment name if user doesn't use FDR
+  adj.nm <- ifelse(adjust.method %in% c("BH", "fdr"), yes="FDR", no=adjust.method)
+  colnames(mtt) <- paste0(names(contrast.v), "_tost.", c("logFC", "t", "p", adj.nm))
   mtt <- mtt[order(mtt[,2]),, drop=FALSE]
   
   # cbind grp means
   if (add.means){
-    if (nrow(object) > 1){
-      grp.means <- t(apply(object, MARGIN=1, FUN=function(v) tapply(v, INDEX=grp, FUN=mean, na.rm=TRUE)))
-    } else {
-      grp.means <- as.matrix(t(tapply(object[1,], INDEX=grp, FUN=mean, na.rm=TRUE)))
-      # rownames gets lost when only one row, so grab it from input object
-      rownames(grp.means) <- rownames(object)
-    }
-    colnames(grp.means) <- paste(colnames(grp.means), "avg", sep=".")
+    grp.means <- grp_means(object=object, grp=grp, args.lst=list(block=block))
     mtt <- cbind(grp.means[rownames(mtt),,drop=FALSE], mtt)
   }
   return(mtt)

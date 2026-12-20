@@ -19,7 +19,8 @@
 multi_fisher_enrichment <- function(sig.sets, G, feat.tab, name=NA, adjust.method="BH", min.nfeats=3, max.nfeats=1000, 
                                     pwy.nchar=199){
   # is.list catches if sig.sets is a named vector
-  stopifnot(!duplicated(names(sig.sets)), length(sig.sets) > 1, is.list(sig.sets))
+  stopifnot(is.list(sig.sets), length(sig.sets) > 1, !is.null(names(sig.sets)), !(names(sig.sets) %in% c("", NA)), 
+            !duplicated(names(sig.sets)))
   
   # get G index once, and reuse it for every sig.sets element below (via .fisher_enrichment_index()) instead of
   # recomputing it per element -- see performance note in .fisher_enrichment_index()

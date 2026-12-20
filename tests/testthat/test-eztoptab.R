@@ -33,3 +33,21 @@ test_that("F-test drops per-coefficient columns", {
   expect_equal(colnames(et2), c("F", "p", "FDR"))
   expect_equal(et2, et)
 })
+
+test_that("SE matches limma", {
+  fit3 <- contrasts.fit(lmFit(M, design), c(-1, 1))
+  se.ols <- drop(fit3$stdev.unscaled)*fit3$sigma
+  fit.eb <- eBayes(fit3)
+  se.eb <- drop(fit3$stdev.unscaled)*sqrt(fit.eb$s2.post)
+  lc <- function(...) limma_contrasts(M, grp=grp, contrast.v=contr.v[3], cols=c("logFC", "SE", "t", "P.Value"), ...)
+  for (lfc in list(NULL, 0.1, 5)){
+    res <- lc(treat.lfc=lfc)
+    expect_equal(setNames(res$Last3vsFirst3.SE, rownames(res))[rownames(M)], setNames(se.eb, rownames(M)))
+  }
+  res <- lc(moderated=FALSE)
+  expect_equal(setNames(res$Last3vsFirst3.SE, rownames(res))[rownames(M)], setNames(se.ols, rownames(M)))
+  # no row names
+  fit.nonm <- eBayes(contrasts.fit(lmFit(unname(M), design), c(-1, 1)))
+  tt <- eztoptab(fit.nonm, coef=1, cols=c("logFC", "SE", "t"))
+  expect_equal(tt$SE, tt$logFC/tt$t)
+})

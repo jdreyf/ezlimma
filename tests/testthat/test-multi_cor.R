@@ -81,3 +81,27 @@ test_that("adjust.method & check.names are used", {
     expect_equal(multi_cor(M, ph.bad, method=meth, check.names = FALSE), multi_cor(M, ph, method=meth))
   }
 })
+
+test_that("one feature", {
+  ph <- data.frame(a=pheno.v, b=rev(pheno.v), row.names=colnames(M))
+  for (meth in c("pearson", "spearman", "kendall", "limma")){
+    all.f <- multi_cor(M, ph, method=meth)
+    one.f <- multi_cor(M["gene1",, drop=FALSE], ph, method=meth)
+    expect_equal(dimnames(one.f), list("gene1", colnames(all.f)))
+    est <- grep("cor$|rho$|tau$|slope$", colnames(all.f))
+    expect_equal(one.f[, est], all.f["gene1", est])
+  }
+  ct <- cor.test(M["gene1",], ph$b)
+  expect_equal(multi_cor(M["gene1",, drop=FALSE], ph)$b.p, ct$p.value)
+})
+
+test_that("phenotypes that aren't numeric, with covariates", {
+  ph <- data.frame(stage=rep(c("I", "II", "III"), each=2), grp=grp, row.names=colnames(M))
+  expect_error(multi_cor(M, ph[, 1, drop=FALSE], method="limma", covariates=covar), "stage")
+  ph$stage <- factor(ph$stage)
+  expect_error(multi_cor(M, ph[, 1, drop=FALSE], method="limma", covariates=covar), "stage")
+  # two levels have one coefficient
+  mc <- multi_cor(M, ph[, 2, drop=FALSE], method="limma", covariates=covar)
+  mc.num <- multi_cor(M, data.frame(grp=as.numeric(grp=="Last3"), row.names=colnames(M)), method="limma", covariates=covar)
+  expect_equal(mc, mc.num)
+})

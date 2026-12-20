@@ -29,18 +29,25 @@ combine_pvalues <- function(tab, p.cols="p|PValue", stat.cols="logFC|slope|cor|r
   stopifnot(ncol(tab) >= 1, nrow(tab) >= 1, !is.null(colnames(tab)))
   alternative <- match.arg(alternative)
   p.colnms <- grep_cols(tab, p.cols=p.cols)
-  tab.p <- as.matrix(tab[, p.colnms])
+  tab.p <- as.matrix(tab[, p.colnms, drop=FALSE])
   if (!is.numeric(tab.p)) stop("Some p-value columns of tab are not numeric.")
   if (any(tab.p == 0, na.rm = TRUE)){
-    small.p <- max(10**(-15), min(tab.p[which(tab.p > 0)])/2)
+    pos.p <- tab.p[which(tab.p > 0)]
+    small.p <- 10**(-15)
+    if (length(pos.p) > 0){
+      half.min <- min(pos.p)/2
+      small.p <- max(small.p, half.min)
+      # zeros must not be replaced by a larger value than the smallest positive p-value. half.min can underflow to zero.
+      if (small.p >= min(pos.p)) small.p <- ifelse(half.min > 0, yes=half.min, no=min(pos.p))
+    }
     warning("p-values should not be zero; these have been converted to ", small.p, ".", call. = FALSE)
     wh <- which(tab.p == 0)
     tab.p[wh] <- small.p
   }
   
   if (alternative != "two.sided"){
-    stat.colnms <- grep_cols(tab, stat.cols=stat.cols)
-    if (length(stat.colnms) != length(p.colnms)) stop("Lengths of p columns and stat columns must match.")
+    stat.colnms <- pair_stat_cols(p.colnms=p.colnms, stat.colnms=grep_cols(tab, stat.cols=stat.cols), 
+                                  p.cols=p.cols, stat.cols=stat.cols)
     # use p-values where zeros have been replaced
     tab[, p.colnms] <- tab.p
     # give indices, since names would be treated as regexp, e.g. "p" also matches "x.p"
@@ -49,9 +56,9 @@ combine_pvalues <- function(tab, p.cols="p|PValue", stat.cols="logFC|slope|cor|r
                                          p.cols=match(p.colnms[col.ind], colnames(tab)),
                                          alternative=alternative)
     }
-    if (any(rowMeans(is.na(tab.p)) == 1)){
-      stop("All rows of p-values, after accounting for stats, must not be all NA.")
-    }
+    if (all(is.na(tab.p))) stop("P-values, after accounting for stats, must not be all NA.")
+    # halving the smallest positive number gives zero, whose z-score is infinite
+    tab.p[which(tab.p == 0)] <- 2**(-1074)
   }
 
   # account for p-values = 1 after account for alternative
@@ -64,9 +71,9 @@ combine_pvalues <- function(tab, p.cols="p|PValue", stat.cols="logFC|slope|cor|r
     tab.p[wh] <- large.p
   }
   
-  tab.z <- apply(as.matrix(tab.p), MARGIN=2, stats::qnorm, lower.tail = FALSE)
+  tab.z <- stats::qnorm(tab.p, lower.tail = FALSE)
   # account for NAs
-  combz.v <- apply(as.matrix(tab.z), MARGIN=1, FUN=function(zv){
+  combz.v <- apply(tab.z, MARGIN=1, FUN=function(zv){
     zv.nona <- zv[!is.na(zv)]
     if (length(zv.nona) == 0) return(NA_real_)
     sum(zv.nona)/sqrt(length(zv.nona))

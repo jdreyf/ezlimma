@@ -110,3 +110,38 @@ test_that("clean names & write", {
   
   unlink("bad_names_fry", recursive = TRUE)
 })
+
+test_that("adjusted p-values use adjust.method", {
+  for (fun in c("fry", "mroast")){
+    for (meth in c("holm", "bonferroni")){
+      expect_silent(rc <- roast_contrasts(M, G=G, feat.tab=eztt, grp=grp, contrast.v = contr.v, fun=fun, adjust.method = meth))
+      for (cc in names(contr.v)){
+        expect_equal(rc[, paste0(cc, ".", meth)], p.adjust(rc[, paste0(cc, ".p")], method = meth))
+        expect_equal(rc[, paste0(cc, ".Mixed.", meth)], p.adjust(rc[, paste0(cc, ".Mixed.p")], method = meth))
+      }
+    }
+  }
+})
+
+test_that("weights NA, NULL & supplied match limma for all classes", {
+  el0 <- new("EList", list(E=M))
+  ww2 <- ww[, ncol(ww):1]
+  contr <- c(-1, 1)
+  for (fun in c("fry", "mroast")){
+    nrot <- if (fun == "mroast") list(nrot=999)
+    lim <- function(...) { set.seed(0); do.call(fun, c(list(index=fl, design=design, contrast=contr, ...), nrot))[names(fl), "PValue"] }
+    ez <- function(...) roast_contrasts(..., G=G, feat.tab=eztt, grp=grp, contrast.v=contr.v[3], fun=fun)[names(fl), "Last3vsFirst3.p"]
+    expect_silent(p.null <- ez(el, weights=NULL))
+    expect_equal(p.null, lim(y=el))
+    expect_equal(ez(el, weights=NA), lim(y=el))
+    expect_warning(p.w <- ez(el, weights=ww2), "being ignored")
+    expect_equal(p.w, lim(y=M, weights=ww2))
+    # given weights are used if object doesn't have any
+    p.aw <- lim(y=M, weights=1:6)
+    expect_false(isTRUE(all.equal(p.aw, lim(y=M))))
+    expect_equal(ez(M, weights=1:6), p.aw)
+    expect_equal(ez(el0, weights=1:6), p.aw)
+    expect_equal(ez(as.data.frame(M), weights=1:6), p.aw)
+    expect_equal(ez(M, weights=NULL), lim(y=M))
+  }
+})

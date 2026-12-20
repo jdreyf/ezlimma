@@ -81,3 +81,20 @@ test_that("NAs in one phenotype do not affect the next", {
   rc.b <- roast_cor(N[, ok], G=G, feat.tab=eztt, pheno=ph[ok, "b"], block=block[ok], correlation=0.3, prefix="b")
   expect_equal(rmc(c("a", "b"), block=block, correlation=0.3)[, colnames(rc.b)], rc.b[paste0("pwy", 1:3),])
 })
+
+test_that("each phenotype gets its own correlation", {
+  ph <- data.frame(a=pheno.v, b=rev(pheno.v), row.names=colnames(M))
+  block <- rep(1:3, each=2)
+  rmc <- function(corr) roast_multi_cor(M, G=G, pheno.tab=ph, feat.tab=eztt, block=block, correlation=corr)[names(fl), ]
+  both <- rmc(c(0.1, 0.8))
+  expect_equal(both$a.p, rmc(0.1)$a.p)
+  expect_equal(both$b.p, rmc(0.8)$b.p)
+  expect_false(isTRUE(all.equal(both$b.p, rmc(0.1)$b.p)))
+  expect_error(rmc(c(0.1, 0.2, 0.3)), "correlation")
+})
+
+test_that("adjusted p-values use adjust.method", {
+  ph <- data.frame(a=pheno.v, b=rev(pheno.v), row.names=colnames(M))
+  rmc <- roast_multi_cor(M, G=G, pheno.tab=ph, feat.tab=eztt, adjust.method="holm")
+  expect_equal(rmc$b.holm, p.adjust(rmc$b.p, method="holm"))
+})

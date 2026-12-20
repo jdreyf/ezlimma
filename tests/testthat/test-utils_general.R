@@ -13,3 +13,7 @@ test_that("logfc2fc", {
   expect_equal(logfc2fc(0), 1)
   expect_equal(logfc2fc(-2), -4)
 })
+
+test_that("df_signif returns a data frame for one column", {
+  expect_equal(df_signif(data.frame(a=c(1.234, 2.345)), digits=2), data.frame(a=c(1.2, 2.3)))
+})

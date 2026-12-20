@@ -35,7 +35,7 @@ ezcor <- function(object, phenotype, method="pearson", reorder.rows=TRUE,
   } else {
     colnames(res.mat) <- sub("adj.P.Val", adjust.method, colnames(res.mat))
   }
-  if (reorder.rows){ res.mat <- res.mat[order(res.mat[,"p"]),] }
+  if (reorder.rows){ res.mat <- res.mat[order(res.mat[,"p"]),, drop=FALSE] }
   if (!is.null(prefix)){ colnames(res.mat) <- paste(prefix, colnames(res.mat), sep=".") }
   return(res.mat)
 }

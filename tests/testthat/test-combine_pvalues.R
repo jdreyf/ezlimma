@@ -46,3 +46,59 @@ test_that("zeros are replaced when there are NAs", {
   expect_warning(cp1 <- combine_pvalues(tab1, alternative = "Up"))
   expect_equal(cp1[1], stouffer(c(0.0025, 0.005)))
 })
+
+test_that("zeros are the most significant", {
+  # all are zero
+  for (tab in list(data.frame(a.p=0), data.frame(a.p=c(0, 0), b.p=c(0, 0)))){
+    expect_warning(cp <- combine_pvalues(tab), "1e-15")
+    expect_true(all(cp > 0 & cp <= 2e-15))
+  }
+  # positive p-values below 1e-15
+  for (small in c(1e-50, 1e-300, 5e-324)){
+    expect_warning(cp <- combine_pvalues(data.frame(a.p=c(0.5, small, 0))))
+    expect_lte(cp[3], cp[2])
+    expect_lt(cp[2], cp[1])
+    expect_warning(cp1 <- combine_pvalues(data.frame(a.p=c(0.5, small, 0), a.logFC=1), alternative="Up"))
+    expect_false(anyNA(cp1))
+    expect_lte(cp1[3], cp1[2])
+  }
+})
+
+test_that("p & stat columns are paired by prefix", {
+  tab <- data.frame(a.p=c(0.01, 0.2), b.p=c(0.5, 0.3), a.logFC=c(1, 1), b.logFC=c(-1, 1))
+  cp <- combine_pvalues(tab, alternative="Up")
+  expect_equal(cp, c(stouffer(c(0.005, 0.75)), stouffer(c(0.1, 0.15))))
+  expect_equal(combine_pvalues(tab[, c(1, 2, 4, 3)], alternative="Up"), cp)
+  expect_equal(two2one_tailed(tab[, c(1, 2, 4, 3)]), two2one_tailed(tab))
+  expect_equal(combine_pvalues(tab[, c(1, 2, 4, 3)], p.cols="a.p|b.p", stat.cols="a.logFC|b.logFC", alternative="Up"), cp)
+  # indices are paired by order
+  expect_equal(combine_pvalues(tab[, c(1, 2, 4, 3)], p.cols=1:2, stat.cols=4:3, alternative="Up"), cp)
+  # prefixes don't match
+  colnames(tab)[4] <- "c.logFC"
+  expect_error(combine_pvalues(tab, alternative="Up"), "b.p")
+  expect_error(two2one_tailed(tab), "b.p")
+  # 2nd p-value column has no stat
+  expect_error(two2one_tailed(tab[, 1:3]), "must match")
+})
+
+test_that("missing stat gives missing one-sided p-value", {
+  tab <- data.frame(a.p=c(0.01, 0.2), a.logFC=c(NA, 1))
+  for (alt in c("greater", "less")){
+    for (nperm in list(NULL, 999)){
+      pv <- two2one_tailed(tab, alternative=alt, nperm=nperm)
+      expect_equal(is.na(pv[, 1]), c(TRUE, FALSE))
+    }
+    expect_equal(is.na(combine_pvalues(tab, alternative=alt)), c(TRUE, FALSE))
+  }
+})
+
+test_that("row of NAs gives NA if one-sided or two-sided", {
+  tab <- data.frame(a.p=c(0.1, NA), a.logFC=c(1, NA))
+  expect_equal(combine_pvalues(tab), c(0.1, NA))
+  expect_equal(combine_pvalues(tab, alternative="Up"), c(0.05, NA))
+})
+
+test_that("matrix with one row", {
+  tab <- data.frame(a.p=0.01, b.p=0.04)
+  expect_equal(unname(combine_pvalues(as.matrix(tab))), stouffer(c(0.01, 0.04)))
+})

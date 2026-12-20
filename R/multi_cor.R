@@ -39,17 +39,23 @@ multi_cor <- function(object, pheno.tab, method=c("pearson", "spearman", "kendal
     if (method=="limma"){
       # na.omit() missing phenotypes in pheno.tab
       ph.idx <- which(!is.na(pheno.tab[,ind]))
+      object.tmp <- object[, ph.idx, drop=FALSE]
       
       # block is on samples, so should be modified in case of NAs, & NULL[ph.idx] is still NULL
       if (is.null(covariates)){
-        cor.tmp <- data.matrix(limma_cor(object[, ph.idx], pheno.tab[ph.idx, ind], reorder.rows=FALSE, prefix=prefix.tmp, block = block[ph.idx],
+        cor.tmp <- data.matrix(limma_cor(object.tmp, pheno.tab[ph.idx, ind], reorder.rows=FALSE, prefix=prefix.tmp, block = block[ph.idx],
                                          correlation = correlation[ind], adjust.method=adjust.method, check.names=check.names, 
                                          cols=limma.cols))
       } else {
         # model.matrix.lm, but not model.matrix, respects na.action
         # https://stackoverflow.com/questions/5616210/model-matrix-with-na-action-null
         des.tmp <- stats::model.matrix.lm(~1+pheno.tab[, ind]+covariates, na.action = stats::na.omit)
-        cor.tmp <- data.matrix(limma_cor(object[, ph.idx], design=des.tmp, reorder.rows=FALSE, prefix=prefix.tmp, block = block[ph.idx],
+        # assign is the model term of each column
+        if (sum(attr(des.tmp, "assign") == 1) > 1){
+          stop("pheno.tab column '", colnames(pheno.tab)[ind], "' is not numeric and has more than two levels, so it has more ", 
+               "than one coefficient. Code it as numeric or as multiple columns.", call. = FALSE)
+        }
+        cor.tmp <- data.matrix(limma_cor(object.tmp, design=des.tmp, reorder.rows=FALSE, prefix=prefix.tmp, block = block[ph.idx],
                                          correlation = correlation[ind], adjust.method=adjust.method, cols=limma.cols))
       }
     } else {
@@ -62,7 +68,7 @@ multi_cor <- function(object, pheno.tab, method=c("pearson", "spearman", "kendal
     if (!is.null(cor.mat)){ stopifnot(rownames(cor.mat)==rownames(cor.tmp)) }
     cor.mat <- cbind(cor.mat, cor.tmp)
   }
-  if (reorder.rows){ cor.mat <- cor.mat[order(combine_pvalues(cor.mat)),] }
+  if (reorder.rows){ cor.mat <- cor.mat[order(combine_pvalues(cor.mat)),, drop=FALSE] }
   # return data frame, for consistency with limma_*
   return(data.frame(cor.mat))
 }

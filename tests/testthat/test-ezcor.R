@@ -34,3 +34,9 @@ test_that("matches cor", {
   expect_false(rownames(res2)[1] == "gene1")
   expect_equal(colnames(res2)[3], "BY")
 })
+
+test_that("one feature", {
+  res <- ezcor(M[1,, drop=FALSE], pheno.v, prefix="a")
+  expect_equal(dimnames(res), list("gene1", c("a.cor", "a.p", "a.FDR")))
+  expect_equal(res[1, "a.p"], cor.test(M[1,], pheno.v)$p.value)
+})

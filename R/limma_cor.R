@@ -45,7 +45,9 @@ limma_cor <- function(object, phenotype=NULL, design=NULL, prefix=NULL, weights=
             is.null(ndups) || ndups < 2 || is.null(block),  moderated || !trend,
             is.numeric(reduce.df), reduce.df >= 0, is.null(phenotype)!=is.null(design))
   
-  if ((!is.null(block) || (!is.null(ndups) && ndups > 1)) && is.null(correlation))
+  # ndups & spacing could be in object$printer
+  dups <- dup_layout(object=object, ndups=ndups, spacing=spacing, block=block)
+  if ((!is.null(block) || dups$ndups > 1) && is.null(correlation))
     stop("!is.null(block) or ndups>1, so correlation must not be NULL.")
   
   if (!is.null(phenotype)){
@@ -72,10 +74,7 @@ limma_cor <- function(object, phenotype=NULL, design=NULL, prefix=NULL, weights=
   
   # if ndups>1, lmFit returns y$genes=uniquegenelist(y$probes,ndups=ndups,spacing=spacing), but does not fix row names
   # assign row names before multitoptab, since it reorders rows 
-  if (!is.null(ndups) && ndups >= 2){
-    if (is.null(spacing)) spacing <- 1
-    rownames(fit$coefficients) <- limma::uniquegenelist(rownames(object), ndups=ndups, spacing=spacing)
-  }
+  fit <- name_fit_rows(fit, object=object, dups=dups)
   
   if (reduce.df > 0){
     if (any(reduce.df >= fit$df.residual)){

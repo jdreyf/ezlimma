@@ -33,3 +33,12 @@ test_that("non-sim multi fisher", {
   expect_equal(sum(is.na(rownames(mfe$pwy.stats))), 0)
   expect_equal(sum(is.na(rownames(mfe$feat.tab))), 0)
 })
+
+test_that("sig.sets need names", {
+  ss <- list(rownames(M)[1:20], rownames(M)[5:30])
+  expect_error(multi_fisher_enrichment(ss, G=G, feat.tab=eztt), "names")
+  expect_error(multi_fisher_enrichment(setNames(ss, c("a", "")), G=G, feat.tab=eztt), "names")
+  mfe <- multi_fisher_enrichment(setNames(ss, c("a", "b")), G=G, feat.tab=eztt)
+  expect_equal(mfe$feat.tab["gene1", "a"], 1)
+  expect_equal(mfe$feat.tab["gene1", "b"], 0)
+})
