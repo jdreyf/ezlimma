@@ -52,3 +52,32 @@ test_that("multiple pheno", {
   rc.pheno2b <- roast_cor(object=M[, !is.na(pheno2)], G=G, feat.tab=eztt, design = des.ph2, prefix = "pheno2", weights=2:6)
   expect_equal(rmc.multi2[, grep("pheno2", colnames(rmc.multi2))], rc.pheno2b[rownames(rmc.multi2), -1])
 })
+
+test_that("NAs in one phenotype do not affect the next", {
+  set.seed(1)
+  N <- matrix(rnorm(100*12), nrow=100, dimnames=list(paste0("gene", 1:100), paste0("s", 1:12)))
+  block <- rep(letters[1:6], each=2)
+  # a & b miss different samples, and c is complete
+  ph <- cbind(a=rnorm(12), b=rnorm(12), c=rnorm(12))
+  rownames(ph) <- colnames(N)
+  ph[3, "a"] <- NA
+  ph[12, "b"] <- NA
+  rmc <- function(cols, ...){
+    suppressMessages(roast_multi_cor(N, G=G, feat.tab=eztt, pheno.tab=ph[, cols, drop=FALSE], ...))[paste0("pwy", 1:3),]
+  }
+  arg.lst <- list(block = list(block=block, correlation=0.3), sample.weights = list(weights=seq(0.5, 6, by=0.5)), 
+                  matrix.weights = list(weights=matrix(rexp(1200), nrow=100)), feat.weights = list(weights=1:100))
+  for (nm in names(arg.lst)){
+    # silently used wrong samples for b
+    ab <- do.call(rmc, c(list(c("a", "b")), arg.lst[[nm]]))
+    b <- do.call(rmc, c(list("b"), arg.lst[[nm]]))
+    expect_equal(ab[, colnames(b)], b, info = nm)
+    # each phenotype should match testing only its own samples
+    abc <- do.call(rmc, c(list(c("a", "b", "c")), arg.lst[[nm]]))
+    cc <- do.call(rmc, c(list("c"), arg.lst[[nm]]))
+    expect_equal(abc[, colnames(cc)], cc, info = nm)
+  }
+  ok <- !is.na(ph[, "b"])
+  rc.b <- roast_cor(N[, ok], G=G, feat.tab=eztt, pheno=ph[ok, "b"], block=block[ok], correlation=0.3, prefix="b")
+  expect_equal(rmc(c("a", "b"), block=block, correlation=0.3)[, colnames(rc.b)], rc.b[paste0("pwy", 1:3),])
+})

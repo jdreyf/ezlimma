@@ -87,19 +87,14 @@ roast_cor <- function(object, G, feat.tab=NULL, name=NA, phenotype = NULL, desig
   if (is.null(index.int)) index.int <- lapply(index, function(x) if (is.character(x)) match(x, rownames(object)) else x)
 
   if (is.null(design)){
-      # model.matrix clips NAs in phenotype, so need to also remove from object, weights
+      # model.matrix clips NAs in phenotype, so need to also remove from object, weights, block
       n.na <- sum(is.na(phenotype))
       if (n.na > 0){
           message(n.na, " NAs in phenotype removed")
           pheno.nona <- phenotype[!is.na(phenotype)]
-          # len > 1 excludes NA and NULL
-          if(length(weights) > 1){
-            if (length(weights)==ncol(object)){ 
-              weights <- weights[!is.na(phenotype)]
-            } else {
-              weights <- weights[,!is.na(phenotype), drop=FALSE]
-            }
-          } # end if !is.null weights
+          weights <- subset_sample_weights(weights, idx=which(!is.na(phenotype)), nsamp=ncol(object))
+          # NULL[idx] is NULL
+          block <- block[!is.na(phenotype)]
           object <- object[,!is.na(phenotype), drop=FALSE]
       } else {
           pheno.nona <- phenotype

@@ -25,3 +25,11 @@ test_that("z", {
   expect_false("abc.t" %in% colnames(eztt3))
   expect_gte(ncol(eztt3), 2)
 })
+
+test_that("F-test drops per-coefficient columns", {
+  et <- ezlimma:::eztoptab(fit2, coef = 1:2, cols = c("F", "P.Value", "adj.P.Val"))
+  et2 <- ezlimma:::eztoptab(fit2, coef = 1:2, 
+                            cols = c("F", "P.Value", "adj.P.Val", "logFC", "t", "z", "SE", "CI.L", "CI.R", "B"))
+  expect_equal(colnames(et2), c("F", "p", "FDR"))
+  expect_equal(et2, et)
+})

@@ -43,7 +43,6 @@ roast_multi_cor <- function(object, G, pheno.tab, feat.tab, name=NA, covariates=
 
   # would be faster to pre-specify size, but I don't think it matters enough here
   rc.mat <- NULL
-  weights.tmp <- weights
   for (ind in 1:ncol(pheno.tab)){
     prefix.tmp <- ifelse(!is.null(prefix), paste(prefix, colnames(pheno.tab)[ind], sep="."), colnames(pheno.tab)[ind])
     # need to account for weights & block with NAs in pheno
@@ -53,17 +52,11 @@ roast_multi_cor <- function(object, G, pheno.tab, feat.tab, name=NA, covariates=
       n.na <- sum(is.na(pheno.tab[,ind]))
       message(n.na, " NAs in ", colnames(pheno.tab)[ind], " removed")
       ph.idx <- which(!is.na(pheno.tab[,ind]))
-      # block is on samples, so should be modified in case of NAs, but NULL[ph.idx] is NULL
-      if (!is.null(block)) block <- block[ph.idx]
-      # len > 1 excludes NA and NULL
-      if (length(weights.tmp) > 1){
-        if (length(weights.tmp)==ncol(object)){ 
-          weights.tmp <- weights.tmp[ph.idx]
-        } else {
-          weights.tmp <- weights.tmp[, ph.idx, drop=FALSE]
-        }
-      }
     }
+    # subset the original block & weights for each phenotype, so that NAs in one phenotype don't affect the next
+    # NULL[ph.idx] is NULL
+    block.tmp <- block[ph.idx]
+    weights.tmp <- subset_sample_weights(weights, idx=ph.idx, nsamp=ncol(object))
     
     if (is.null(covariates)){
       des.tmp <- stats::model.matrix.lm(~1+pheno.tab[, ind], na.action = stats::na.omit)
@@ -76,7 +69,7 @@ roast_multi_cor <- function(object, G, pheno.tab, feat.tab, name=NA, covariates=
     rc.tmp <- .roast_cor_index(object=object[, ph.idx], index=index, index.int=index.int, feat.tab=NULL, name=NA,
                         phenotype = NULL, design = des.tmp, prefix=prefix.tmp, weights = weights.tmp,
                         fun=fun, set.statistic = set.statistic, gene.weights=gene.weights,
-                        trend = trend, block = block, correlation = correlation, adjust.method = adjust.method,
+                        trend = trend, block = block.tmp, correlation = correlation, adjust.method = adjust.method,
                         alternative=alternative, nrot=nrot, check.names=check.names, pwy.nchar=pwy.nchar, seed=seed)
     
     if (is.null(rc.mat)){ 

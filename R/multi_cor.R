@@ -43,19 +43,21 @@ multi_cor <- function(object, pheno.tab, method=c("pearson", "spearman", "kendal
       # block is on samples, so should be modified in case of NAs, & NULL[ph.idx] is still NULL
       if (is.null(covariates)){
         cor.tmp <- data.matrix(limma_cor(object[, ph.idx], pheno.tab[ph.idx, ind], reorder.rows=FALSE, prefix=prefix.tmp, block = block[ph.idx],
-                                         correlation = correlation[ind], cols=limma.cols))
+                                         correlation = correlation[ind], adjust.method=adjust.method, check.names=check.names, 
+                                         cols=limma.cols))
       } else {
         # model.matrix.lm, but not model.matrix, respects na.action
         # https://stackoverflow.com/questions/5616210/model-matrix-with-na-action-null
         des.tmp <- stats::model.matrix.lm(~1+pheno.tab[, ind]+covariates, na.action = stats::na.omit)
         cor.tmp <- data.matrix(limma_cor(object[, ph.idx], design=des.tmp, reorder.rows=FALSE, prefix=prefix.tmp, block = block[ph.idx],
-                                         correlation = correlation[ind], cols=limma.cols))
+                                         correlation = correlation[ind], adjust.method=adjust.method, cols=limma.cols))
       }
     } else {
       if (!is.null(covariates) || !is.null(block) || !is.null(correlation)){
         warning("method is not limma, so limma-specific arguments ignored.")
       }
-      cor.tmp <- ezcor(object, pheno.tab[,ind], method=method, reorder.rows=FALSE, prefix=prefix.tmp, adjust.method=adjust.method)
+      cor.tmp <- ezcor(object, pheno.tab[,ind], method=method, reorder.rows=FALSE, prefix=prefix.tmp, adjust.method=adjust.method, 
+                       check.names=check.names)
     }
     if (!is.null(cor.mat)){ stopifnot(rownames(cor.mat)==rownames(cor.tmp)) }
     cor.mat <- cbind(cor.mat, cor.tmp)

@@ -64,3 +64,20 @@ test_that("covars", {
   mc2 <- multi_cor(object=M, pheno.tab = data.frame(pheno2), method = "limma", covariates = covar, check.names = FALSE)
   expect_equal(mc2, lc2)
 })
+
+test_that("adjust.method & check.names are used", {
+  ph <- cbind(a=pheno.v, b=rev(pheno.v))
+  rownames(ph) <- colnames(M)
+  mc <- multi_cor(M, ph, method="limma", adjust.method = "bonferroni", reorder.rows = FALSE)
+  expect_equal(mc$a.bonferroni, pmin(1, mc$a.p*nrow(M)))
+  expect_false(any(grepl("FDR", colnames(mc))))
+  mc.cov <- multi_cor(M, ph, method="limma", adjust.method = "bonferroni", reorder.rows = FALSE, covariates = covar)
+  expect_equal(mc.cov$b.bonferroni, pmin(1, mc.cov$b.p*nrow(M)))
+  
+  ph.bad <- ph
+  rownames(ph.bad) <- paste0("other", 1:nrow(ph))
+  for (meth in c("limma", "pearson")){
+    expect_error(multi_cor(M, ph.bad, method=meth))
+    expect_equal(multi_cor(M, ph.bad, method=meth, check.names = FALSE), multi_cor(M, ph, method=meth))
+  }
+})

@@ -91,3 +91,20 @@ test_that("design covars have effect", {
   rc.des2 <- roast_cor(M, G=G, feat.tab=eztt, fun="fry", design = des2)
   expect_true(all(rc.des1$p != rc.des2$p))
 })
+
+test_that("NA in phenotype with block or feature weights", {
+  block <- c("a", "a", "b", "b", "c", "c")
+  ok <- !is.na(pheno2)
+  for (fun in c("fry", "mroast")){
+    expect_message(rc.na <- roast_cor(M, G=G, feat.tab=eztt, pheno=pheno2, fun=fun, block=block, correlation=0.3))
+    rc.sub <- roast_cor(M[, ok], G=G, feat.tab=eztt, pheno=pheno2[ok], fun=fun, block=block[ok], correlation=0.3)
+    expect_equal(rc.na, rc.sub)
+    
+    expect_message(rc.w <- roast_cor(M, G=G, feat.tab=eztt, pheno=pheno2, fun=fun, weights=1:nrow(M)))
+    rc.w.sub <- roast_cor(M[, ok], G=G, feat.tab=eztt, pheno=pheno2[ok], fun=fun, weights=1:nrow(M))
+    expect_equal(rc.w, rc.w.sub)
+  }
+  # matrix weights
+  expect_message(rc.ww <- roast_cor(M, G=G, feat.tab=eztt, pheno=pheno2, weights=ww))
+  expect_equal(rc.ww, roast_cor(M[, ok], G=G, feat.tab=eztt, pheno=pheno2[ok], weights=ww[, ok]))
+})

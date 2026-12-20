@@ -8,7 +8,7 @@
 #' @inheritParams limma_contrasts
 #' @inheritParams limma_cor
 #' @return Data frame.
-#' @details If \code{length(coef)>=2}, \code{"z"} will not be returned.
+#' @details If \code{length(coef)>=2}, \code{"z"}, \code{"t"}, \code{"SE"}, \code{"CI.L"}, \code{"CI.R"}, and \code{"B"} will not be returned.
 #' @seealso \code{\link[limma]{topTable}}.
 
 # sort by p
@@ -21,7 +21,8 @@ eztoptab <- function(fit, cols=c("P.Value", "adj.P.Val", "logFC"), adjust.method
   if (!is.null(coef) && length(coef)>=2){
     # topTable tests all coefficients using F-test if at least 2 of them
     tt <- limma::topTable(fit, number=Inf, adjust.method=adjust.method, coef=coef, confint = confint.bool)
-    cols <- setdiff(cols, c("logFC", "t"))
+    # these are per coefficient, so are not defined for an F-test
+    cols <- setdiff(cols, c("logFC", "t", "z", "SE", "CI.L", "CI.R", "B"))
   } else {
     tt <- limma::topTable(fit, number=Inf, sort.by="P", adjust.method=adjust.method, coef=coef, confint = confint.bool)
     if ("z" %in% cols){

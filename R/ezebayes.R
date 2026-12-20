@@ -34,6 +34,9 @@ ezebayes <- function(fit, moderated=TRUE, trend=FALSE){
     fit$p.value <- 2 * stats::pt(-abs(fit$t), df = fit$df.residual)
 
     if (!is.null(fit$design) && limma::is.fullrank(fit$design)){
+      # classifyTestsF assumes infinite df unless df.prior is given. Set df.prior in fit instead of passing df, since 
+      # topTable recalculates the F-test from fit when testing a subset of the coefficients.
+      fit$df.prior <- 0
       F.stat <- limma::classifyTestsF(fit, fstat.only = TRUE)
       fit$F <- as.vector(F.stat)
       df1 <- attr(F.stat, "df1")

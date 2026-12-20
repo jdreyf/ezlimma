@@ -48,3 +48,21 @@ test_that("ezebayes", {
   fit.err.s$sigma <- rep(Inf, length(fit$sigma))
   expect_error(ezebayes(fit = fit.err.s, moderated = FALSE))
 })
+
+test_that("unmoderated F-test matches OLS", {
+  x1 <- c(0.3, -1.2, 0.8, 1.5, -0.4, 0.1)
+  x2 <- c(1, 0.2, -0.7, 0.5, 1.9, -1.1)
+  des <- model.matrix(~x1+x2)
+  # subset of coefficients
+  ols <- apply(M, 1, function(y) anova(lm(y~1), lm(y~x1+x2))[2, "Pr(>F)"])
+  lc.f <- limma_cor(M, design = des, coef = 2:3, moderated = FALSE, cols = c("F", "P.Value"), reorder.rows = FALSE)
+  expect_equal(lc.f$p, unname(ols))
+  # all coefficients
+  ols.all <- apply(M, 1, function(y) anova(lm(y~0), lm(y~x1+x2))[2, "Pr(>F)"])
+  lc.all <- limma_cor(M, design = des, coef = 1:3, moderated = FALSE, cols = c("F", "P.Value"), reorder.rows = FALSE)
+  expect_equal(lc.all$p, unname(ols.all))
+  # single coefficient
+  ols.t <- apply(M, 1, function(y) summary(lm(y~x1+x2))$coefficients["x1", "Pr(>|t|)"])
+  lc.t <- limma_cor(M, design = des, coef = 2, moderated = FALSE, reorder.rows = FALSE)
+  expect_equal(lc.t$p, unname(ols.t))
+})

@@ -31,3 +31,16 @@ test_that("tost", {
   lt4 <- limma_tost(object=M["gene94",,drop=FALSE], grp = grp, contrast.v = contr.v[3], tost.lfc = log2(1.2), add.means = TRUE)
   expect_equal(as.numeric(signif(lt4[1, "Last3vsFirst3_tost.p"], 3)), 0.0425)
 })
+
+test_that("tost matrix weights", {
+  lt <- limma_tost(object=M, grp = grp, contrast.v = contr.v[3], tost.lfc = log2(1.2))
+  lt.w1 <- limma_tost(object=M, grp = grp, contrast.v = contr.v[3], tost.lfc = log2(1.2), weights = matrix(1, nrow(M), ncol(M)))
+  expect_equal(lt.w1, lt)
+  # matrix weights should match same weights in EList
+  lt.ww <- limma_tost(object=M, grp = grp, contrast.v = contr.v[3], tost.lfc = log2(1.2), weights = ww, add.means = FALSE)
+  lt.el <- limma_tost(object=el, grp = grp, contrast.v = contr.v[3], tost.lfc = log2(1.2), add.means = FALSE)
+  expect_equal(lt.ww, lt.el)
+  expect_true(any(lt.ww[rownames(lt), "Last3vsFirst3_tost.p"] != lt[, "Last3vsFirst3_tost.p"]))
+  # wrong dimensions
+  expect_error(limma_tost(object=M, grp = grp, contrast.v = contr.v[3], tost.lfc = log2(1.2), weights = ww[, -1]))
+})

@@ -13,7 +13,8 @@
 #' \code{"Up"} or \code{"Down"}.
 #' @details Z-transform method is used to combine p-values across rows, similarly to using unweighted 
 #' \code{method="z.transform"} in \code{survcomp::combine.test}, except this function slightly adjusts
-#' p-values of zero or one to avoid generating z-scores of infinite magnitude.
+#' p-values of zero or one to avoid generating z-scores of infinite magnitude. \code{NA}s are omitted, so each row is 
+#' combined over its non-missing p-values.
 #'
 #' \code{stat.cols} are ignored if \code{alternative} is \code{"two.sided"}. Otherwise, they should match \code{p.cols}.
 #' @return Vector of p-values.
@@ -31,7 +32,7 @@ combine_pvalues <- function(tab, p.cols="p|PValue", stat.cols="logFC|slope|cor|r
   tab.p <- as.matrix(tab[, p.colnms])
   if (!is.numeric(tab.p)) stop("Some p-value columns of tab are not numeric.")
   if (any(tab.p == 0, na.rm = TRUE)){
-    small.p <- max(10**(-15), min(tab.p[tab.p > 0])/2)
+    small.p <- max(10**(-15), min(tab.p[which(tab.p > 0)])/2)
     warning("p-values should not be zero; these have been converted to ", small.p, ".", call. = FALSE)
     wh <- which(tab.p == 0)
     tab.p[wh] <- small.p
@@ -40,8 +41,12 @@ combine_pvalues <- function(tab, p.cols="p|PValue", stat.cols="logFC|slope|cor|r
   if (alternative != "two.sided"){
     stat.colnms <- grep_cols(tab, stat.cols=stat.cols)
     if (length(stat.colnms) != length(p.colnms)) stop("Lengths of p columns and stat columns must match.")
-    for (col.ind in seq_along(length(p.colnms))){
-      tab.p[, col.ind] <- two2one_tailed(tab, stat.cols=stat.colnms[col.ind], p.cols=p.colnms[col.ind], 
+    # use p-values where zeros have been replaced
+    tab[, p.colnms] <- tab.p
+    # give indices, since names would be treated as regexp, e.g. "p" also matches "x.p"
+    for (col.ind in seq_along(p.colnms)){
+      tab.p[, col.ind] <- two2one_tailed(tab, stat.cols=match(stat.colnms[col.ind], colnames(tab)), 
+                                         p.cols=match(p.colnms[col.ind], colnames(tab)),
                                          alternative=alternative)
     }
     if (any(rowMeans(is.na(tab.p)) == 1)){
@@ -63,7 +68,8 @@ combine_pvalues <- function(tab, p.cols="p|PValue", stat.cols="logFC|slope|cor|r
   # account for NAs
   combz.v <- apply(as.matrix(tab.z), MARGIN=1, FUN=function(zv){
     zv.nona <- zv[!is.na(zv)]
-    sum(zv)/sqrt(length(zv))
+    if (length(zv.nona) == 0) return(NA_real_)
+    sum(zv.nona)/sqrt(length(zv.nona))
   })
   combp.v <- stats::pnorm(combz.v, lower.tail = FALSE)
   if (!only.p){

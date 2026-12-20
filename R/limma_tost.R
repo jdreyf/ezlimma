@@ -13,7 +13,8 @@
 limma_tost <- function(object, grp=NULL, contrast.v, tost.lfc, design=NULL, weights=NA, trend=FALSE, block=NULL, 
                        correlation=NULL, adjust.method="BH", add.means=!is.null(grp), check.names=TRUE){
   
-  stopifnot(all(is.na(weights)) || is.null(weights) || dim(weights)==dim(object) || length(weights)==nrow(object) || 
+  stopifnot(all(is.na(weights)) || is.null(weights) || 
+              (!is.null(dim(weights)) && all(dim(weights)==dim(object))) || length(weights)==nrow(object) || 
               length(weights)==ncol(object), length(contrast.v)==1, tost.lfc>0)
   if (is.vector(object)) stop("'object' must be a matrix-like object; you can coerce it to one with 'as.matrix()'")
   if (is.null(design) || add.means){

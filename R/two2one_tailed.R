@@ -33,7 +33,7 @@ two2one_tailed <- function(tab, p.cols="p|PValue", stat.cols="logFC|slope|cor|rh
     stat.char.colnms <- stat.colnms[!sapply(tab[, stat.colnms, drop=FALSE], is.numeric)]
     if (length(stat.char.colnms) > 0){
       tab[, stat.char.colnms] <- apply(tab[, stat.char.colnms, drop=FALSE], MARGIN=2, FUN=function(v){
-        if (all(v %in% c("Up", "Down"))){
+        if (all(v %in% c("Up", "Down", NA))){
           ifelse(v == "Up", 1, -1)
         } else {
           if (any(is.na(suppressWarnings(as.numeric(v))))){
@@ -57,13 +57,13 @@ two2one_tailed <- function(tab, p.cols="p|PValue", stat.cols="logFC|slope|cor|rh
     b.mat <- tab[, p.colnms, drop=FALSE]*(nperm+1)-1
     # initialize as if dir.col==direction
     new_pv <- matrix((b.mat/2+1) / (nperm+1), nrow=nrow(tab), dimnames=list(rownames(tab), p.colnms))
-    if (any(sign.mat != alt.sign)){
+    if (any(sign.mat != alt.sign, na.rm = TRUE)){
       opp.ind <- which(sign.mat != alt.sign)
       new_pv[opp.ind] <- (nperm - b.mat[opp.ind]/2 + 1)/(nperm+1)
     }
   } else {
     new_pv <- matrix(tab[, p.colnms, drop=FALSE]/2, nrow=nrow(tab), dimnames=list(rownames(tab), p.colnms))
-    if (any(sign.mat != alt.sign)){
+    if (any(sign.mat != alt.sign, na.rm = TRUE)){
       opp.ind <- which(sign.mat != alt.sign)
       new_pv[opp.ind] <- 1 - new_pv[opp.ind]
     }
