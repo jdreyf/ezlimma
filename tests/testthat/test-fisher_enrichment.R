@@ -21,3 +21,13 @@ test_that("non-sim_fisher", {
   fe2 <- fisher_enrichment(sig.set = ss2, G=G, feat.tab = eztt)
   expect_true("bottom.p" %in% colnames(fe2))
 })
+
+test_that("sim_fisher doesn't change the session's random numbers", {
+  set.seed(5)
+  expected <- rnorm(3)
+  set.seed(5)
+  x <- rnorm(1)
+  fet <- sim_fisher(G=G, grp=grp, feat.tab=eztt, nsim=3, verbose=FALSE)
+  expect_equal(c(x, rnorm(2)), expected)
+  expect_equal(sim_fisher(G=G, grp=grp, feat.tab=eztt, nsim=3, verbose=FALSE), fet)
+})

@@ -166,3 +166,19 @@ test_that("missing p-values in feat.tab", {
   res0 <- roast_contrasts(M, G=G, feat.tab=eztt, grp=grp, contrast.v=contr.v[3])
   expect_equal(res$Last3vsFirst3.p, res0$Last3vsFirst3.p)
 })
+
+test_that("mroast doesn't change the session's random numbers", {
+  set.seed(5)
+  expected <- rnorm(3)
+  set.seed(5)
+  x <- rnorm(1)
+  res <- roast_contrasts(M, G=G, feat.tab=eztt, grp=grp, contrast.v=contr.v[3], fun="mroast")
+  expect_equal(c(x, rnorm(2)), expected)
+  # results are still reproducible
+  set.seed(99)
+  expect_equal(roast_contrasts(M, G=G, feat.tab=eztt, grp=grp, contrast.v=contr.v[3], fun="mroast"), res)
+  # no seed is created if there wasn't one
+  if (exists(".Random.seed", envir = globalenv())) rm(".Random.seed", envir = globalenv())
+  roast_contrasts(M, G=G, feat.tab=eztt, grp=grp, contrast.v=contr.v[3], fun="mroast")
+  expect_false(exists(".Random.seed", envir = globalenv()))
+})

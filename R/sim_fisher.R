@@ -22,6 +22,8 @@ sim_fisher <- function(G, feat.tab, grp, effect.v=c(0, 0.2), alpha=0.2, nsim=99,
                          dimnames=list(paste0("sim", 1:nsim), paste0("eff_", effect.v)))
   contrast.v <- c(vs=paste(unique(grp)[2], unique(grp)[1], sep="-"))
   
+  # don't change the random numbers that the session generates afterwards
+  local_preserve_seed()
   set.seed(seed)
   for (sim in 1:nsim){
     for (ev in effect.v){

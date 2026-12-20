@@ -61,7 +61,11 @@ roast_contrasts <- function(object, G, feat.tab, grp=NULL, contrast.v, design=NU
     warning("fry method does not take the argument gene.weights or set.statistic, so these will be ignored.")
   }
   
-  if (fun=="mroast") set.seed(seed=seed)
+  if (fun=="mroast"){
+    # don't change the random numbers that the session generates afterwards
+    local_preserve_seed()
+    set.seed(seed=seed)
+  }
   
   # get G index
   index <- g_index(G=G, object=object, min.nfeats=min.nfeats, max.nfeats=max.nfeats)

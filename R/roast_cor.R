@@ -77,7 +77,11 @@ roast_cor <- function(object, G, feat.tab=NULL, name=NA, phenotype = NULL, desig
     }
   }
 
-  if (fun=="mroast") set.seed(seed=seed)
+  if (fun=="mroast"){
+    # don't change the random numbers that the session generates afterwards
+    local_preserve_seed()
+    set.seed(seed=seed)
+  }
 
   # resolve gene set membership to integer indices into rownames(object), unless already done by the caller.
   # limma::fry()/mroast() re-derive integer indices from character IDs (which(geneid %in% iset)) on every call,

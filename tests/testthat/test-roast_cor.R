@@ -147,3 +147,14 @@ test_that("weights NA, NULL & supplied match limma", {
 test_that("correlation is a single number", {
   expect_error(roast_cor(M, G=G, feat.tab=eztt, pheno=pheno.v, block=rep(1:3, 2), correlation=c(0.1, 0.8)))
 })
+
+test_that("mroast doesn't change the session's random numbers", {
+  set.seed(5)
+  expected <- rnorm(3)
+  set.seed(5)
+  x <- rnorm(1)
+  roast_cor(M, G=G, feat.tab=eztt, pheno=pheno.v, fun="mroast")
+  ph <- data.frame(a=pheno.v, b=rev(pheno.v), row.names=colnames(M))
+  roast_multi_cor(M, G=G, pheno.tab=ph, feat.tab=eztt, fun="mroast")
+  expect_equal(c(x, rnorm(2)), expected)
+})
